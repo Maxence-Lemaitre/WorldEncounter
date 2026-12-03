@@ -1,0 +1,9 @@
+{
+    "name": "EasyTerrain.Editor",
+    "rootNamespace": "EasyTerrain.EditorTools",
+    "references": ["EasyTerrain.Runtime"],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "autoReferenced": true
+}
