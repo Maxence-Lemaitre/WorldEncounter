@@ -1,9 +1,0 @@
-{
-    "name": "EasyTerrain.Runtime",
-    "rootNamespace": "EasyTerrain",
-    "references": [],
-    "includePlatforms": [],
-    "excludePlatforms": [],
-    "allowUnsafeCode": false,
-    "autoReferenced": true
-}

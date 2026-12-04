@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 93e79316ed726874a99848591550ee87, type: 3}
+  m_Name: VoxelPalette_Plains
+  m_EditorClassIdentifier: Assembly-CSharp::EasyTerrain.Voxel.VoxelPalette
+  surfaceTexture: {fileID: 2800000, guid: 379ec49358681b74886f9887eccb94e6, type: 3}
+  subTexture: {fileID: 2800000, guid: d1086f3cc263b624eba1361022992ca2, type: 3}
+  deepTexture: {fileID: 2800000, guid: b4f4a1f04a497c045a018b056d330f72, type: 3}
+  accentTexture: {fileID: 2800000, guid: 1ceca02068f4fc34bb3d2b34dfda5285, type: 3}
+  surfaceColor: {r: 0.36, g: 0.6, b: 0.22, a: 1}
+  subColor: {r: 0.45, g: 0.33, b: 0.2, a: 1}
+  deepColor: {r: 0.46, g: 0.46, b: 0.49, a: 1}
+  accentColor: {r: 0.94, g: 0.96, b: 1, a: 1}
+  surfaceThickness: 0.8
+  subThickness: 2.5
+  accentStart: 1000000
+  accentFade: 12
