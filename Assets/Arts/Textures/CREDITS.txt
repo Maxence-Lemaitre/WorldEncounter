@@ -1,0 +1,17 @@
+CREDITS TEXTURES
+================
+
+Poly Haven (https://polyhaven.com) - licence CC0 1.0 (https://polyhaven.com/license)
+Verification: noms et auteurs relus via https://api.polyhaven.com/info/<id> ; la licence CC0 est celle de tout le catalogue Poly Haven.
+Fichiers sources (1K) dans Assets/Arts/Textures/textures :
+
+- Aerial Rocks 02      - Rob Tuytel                                  - https://polyhaven.com/a/aerial_rocks_02
+- Coast Sand Rocks 02  - Rob Tuytel                                  - https://polyhaven.com/a/coast_sand_rocks_02
+- Gray Rocks           - Dimitrios Savva                             - https://polyhaven.com/a/gray_rocks
+- Marble Cliff 03      - Amal Kumar                                  - https://polyhaven.com/a/marble_cliff_03
+- Marble Rock 02       - Amal Kumar                                  - https://polyhaven.com/a/marble_rock_02
+- Rock Face 03         - Dario Barresi (photo), Rico Cilliers (traitement) - https://polyhaven.com/a/rock_face_03
+
+A DOCUMENTER : l'origine des PNG deja presents dans Plains/ et Mountain/
+(Plains_Grass/DryGrass/Dirt, Mountain_AlpineGrass/Scree/Rock/Snow : Albedo, Normal, Mask)
+n'est pas enregistree dans le depot. Complete cette liste (nom, auteur, URL, licence) avant toute diffusion.
