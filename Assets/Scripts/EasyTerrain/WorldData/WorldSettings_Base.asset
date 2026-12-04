@@ -1,0 +1,78 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: db2c13324bac3114a8746c1d6b39eded, type: 3}
+  m_Name: WorldSettings_Base
+  m_EditorClassIdentifier: Assembly-CSharp::EasyTerrain.Procedural.ProceduralWorldSettings
+  seed: 12345
+  chunkSize: 256
+  heightmapResolution: 129
+  alphamapResolution: 128
+  baseMapResolution: 128
+  detailResolution: 128
+  detailPerPatch: 32
+  worldHeight: 512
+  viewDistanceChunks: 5
+  unloadMarginChunks: 1
+  maxParallelJobs: 3
+  applyBudgetMs: 4
+  seaLevel: 0.12
+  oceanFloor: 0.03
+  landBase: 0.16
+  inlandRise: 0.06
+  continentScale: 5000
+  landThreshold: 0.46
+  erosionScale: 1400
+  mountainScale: 3200
+  hillScale: 450
+  hillAmplitude: 0.1
+  peakScale: 900
+  mountainHeight: 0.5
+  microScale: 25
+  microAmplitude: 0.004
+  warpScale: 700
+  warpStrength: 120
+  temperatureScale: 4500
+  humidityScale: 3600
+  rarityScale: 2600
+  temperatureLapse: 0.35
+  biomeSharpness: 3
+  rarityPriorityBonus: 0.35
+  rarityThresholds:
+  - 0
+  - 0.58
+  - 0.68
+  - 0.76
+  - 0.84
+  biomes:
+  - {fileID: 11400000, guid: 9d310310f2d29044a80db5e4769c3ee7, type: 2}
+  - {fileID: 11400000, guid: 69cc93bbdc890924ab58f3f8a49d1539, type: 2}
+  - {fileID: 11400000, guid: 95ad8612d76dd054eb09048d37830cd4, type: 2}
+  generateTrees: 1
+  generateDetails: 1
+  maxTreesPerChunk: 2000
+  maxFoliagePerChunk: 2500
+  vegetationRadiusChunks: 0
+  terrainMaterial: {fileID: 0}
+  maxLayersPerChunk: 4
+  heightmapPixelError: 4
+  farPixelError: 24
+  qualityNearChunks: 1
+  basemapDistance: 150
+  shadowRadiusChunks: 2
+  colliderRadiusChunks: 1
+  disableReflectionProbes: 1
+  treeDistance: 400
+  treeBillboardDistance: 120
+  treeCrossFadeLength: 15
+  maxFullLodTrees: 40
+  detailObjectDistance: 80
+  detailObjectDensity: 0.8

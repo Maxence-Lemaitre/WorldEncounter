@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79c9589d6e462e74c9ad9917618f0cb1, type: 3}
+  m_Name: ProfileHills
+  m_EditorClassIdentifier: Assembly-CSharp::EasyTerrain.EasyTerrainProfile
+  seed: 2
+  layers:
+  - label: Herbe
+    layer: {fileID: 8574412962073106934, guid: ce14a0a9059db034cbe2147b68e98646, type: 2}
+    weight: 1
+    heightRange: {x: 0, y: 250}
+    heightFalloff: 15
+    slopeRange: {x: 0, y: 22}
+    slopeFalloff: 6
+    noiseScale: 35
+    noiseAmount: 0.35
+    breakRepetition: 1
+    variantLayer: {fileID: 0}
+    variantTileScale: 0.37
+    breakupNoiseScale: 14
+    breakupAmount: 0.5
+    breakupSharpness: 0.5
+  - label: "Herbe s\xE8che"
+    layer: {fileID: 8574412962073106934, guid: e2108cf675b54cb4ea47f736b7f49732, type: 2}
+    weight: 1
+    heightRange: {x: 0, y: 250}
+    heightFalloff: 15
+    slopeRange: {x: 0, y: 20}
+    slopeFalloff: 6
+    noiseScale: 60
+    noiseAmount: 0.65
+    breakRepetition: 1
+    variantLayer: {fileID: 0}
+    variantTileScale: 0.37
+    breakupNoiseScale: 14
+    breakupAmount: 0.5
+    breakupSharpness: 0.5
+  - label: Terre
+    layer: {fileID: 8574412962073106934, guid: 43185ab8f5fc4e146a67bab53613e5b8, type: 2}
+    weight: 1
+    heightRange: {x: 0, y: 250}
+    heightFalloff: 15
+    slopeRange: {x: 15, y: 40}
+    slopeFalloff: 6
+    noiseScale: 35
+    noiseAmount: 0.35
+    breakRepetition: 1
+    variantLayer: {fileID: 0}
+    variantTileScale: 0.37
+    breakupNoiseScale: 14
+    breakupAmount: 0.5
+    breakupSharpness: 0.5
+  trees: []
+  foliage: []
+  details: []

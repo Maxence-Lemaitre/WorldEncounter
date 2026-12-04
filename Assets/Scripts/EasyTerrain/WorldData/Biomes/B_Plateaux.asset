@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: abea0ebdd8cc06648b7c14cc343ef119, type: 3}
+  m_Name: B_Plateaux
+  m_EditorClassIdentifier: Assembly-CSharp::EasyTerrain.Procedural.BiomeDefinition
+  displayName: Plateaux
+  rarity: 1
+  temperatureRange: {x: 0.55, y: 1}
+  humidityRange: {x: 0, y: 0.7}
+  climateFalloff: 0.12
+  heightOffset: 0.06
+  amplitude: 0.45
+  ridgedMix: 0.25
+  reliefStyle: 2
+  profile: {fileID: 11400000, guid: e6d9be3008ba8364da258e49ed631541, type: 2}
