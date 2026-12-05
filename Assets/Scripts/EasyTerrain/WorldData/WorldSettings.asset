@@ -78,11 +78,11 @@ MonoBehaviour:
   maxFoliagePerChunk: 2500
   vegetationRadiusChunks: 0
   terrainMaterial: {fileID: 2100000, guid: 01383db6040318d4dbad06afc899b998, type: 2}
-  maxLayersPerChunk: 6
+  maxLayersPerChunk: 12
   heightmapPixelError: 4
   farPixelError: 24
   qualityNearChunks: 1
-  basemapDistance: 150
+  basemapDistance: 450
   shadowRadiusChunks: 2
   colliderRadiusChunks: 1
   disableReflectionProbes: 1

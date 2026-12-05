@@ -157,7 +157,7 @@ namespace EasyTerrain.Procedural.EditorTools
             var layer = AssetDatabase.LoadAssetAtPath<TerrainLayer>(path);
             if (layer == null)
             {
-                layer = new TerrainLayer();
+                layer = new TerrainLayer { maskMapRemapMax = new Vector4(1f, 1f, 0f, 1f) };   // anti-répétition à fond (z = 1 - force)
                 AssetDatabase.CreateAsset(layer, path);
             }
             layer.diffuseTexture = albedo;
@@ -250,7 +250,7 @@ namespace EasyTerrain.Procedural.EditorTools
             var layer = AssetDatabase.LoadAssetAtPath<TerrainLayer>(path);
             if (layer == null)
             {
-                layer = new TerrainLayer();
+                layer = new TerrainLayer { maskMapRemapMax = new Vector4(1f, 1f, 0f, 1f) };   // anti-répétition à fond (z = 1 - force)
                 AssetDatabase.CreateAsset(layer, path);
             }
             layer.diffuseTexture = albedo;

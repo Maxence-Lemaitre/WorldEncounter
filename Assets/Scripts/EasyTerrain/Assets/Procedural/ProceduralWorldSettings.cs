@@ -124,8 +124,8 @@ namespace EasyTerrain.Procedural
         [Header("Rendu : relief et textures")]
         [Tooltip("Optionnel : le matériau anti-répétition d'EasyTerrain (Terrain_AntiTile).")]
         public Material terrainMaterial;
-        [Tooltip("Nombre maximal de textures par chunk. 4 = une seule passe de rendu (le plus rapide). 8 = deux passes. 0 = pas de limite.")]
-        [Range(0, 8)] public int maxLayersPerChunk = 4;
+        [Tooltip("Plafond de textures par chunk. Chaque chunk n'en garde que ce qu'il montre vraiment, par groupes de 4 (4 = une seule passe de rendu, 8 = deux passes). Plus haut = plus de textures possibles sans coupure aux frontières. 0 = pas de limite.")]
+        [Range(0, 16)] public int maxLayersPerChunk = 4;
         [Tooltip("Précision du relief près du joueur (en pixels d'écran). Plus bas = plus de triangles.")]
         [Range(1f, 100f)] public float heightmapPixelError = 4f;
         [Tooltip("Précision du relief au loin. Plus haut = beaucoup moins de triangles.")]
@@ -133,7 +133,7 @@ namespace EasyTerrain.Procedural
         [Tooltip("Jusqu'à quelle distance (en chunks) la précision proche s'applique, avant de passer progressivement à la précision lointaine.")]
         [Range(0, 8)] public int qualityNearChunks = 1;
         [Tooltip("Au-delà de cette distance (m), le terrain utilise une seule texture pré-mélangée : beaucoup plus rapide.")]
-        public float basemapDistance = 150f;
+        public float basemapDistance = 450f;
 
         [Header("Rendu : ombres, collisions, reflets")]
         [Tooltip("Rayon (en chunks) où le terrain projette des ombres. Plus loin : pas d'ombre du terrain (il en reçoit toujours).")]

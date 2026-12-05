@@ -12,8 +12,11 @@ namespace EasyTerrain.Procedural
         public readonly ChunkBuilder Owner;
         public readonly float[,] Heights;          // [z, x]
         public readonly float[,,] Alpha;           // [z, x, couche] : toutes les couches du monde (sert aux arbres et à l'herbe)
-        public readonly float[,,] Packed;          // [z, x, palette] : ce qui part vers le terrain (= Alpha si pas de palette locale)
-        public readonly int[] Palette;             // indices (triés) des couches gardées par ce chunk
+        public float[,,] Packed;                   // [z, x, palette] : ce qui part vers le terrain (= Alpha si pas de palette locale)
+        public int[] Palette;                      // indices (triés) des couches gardées par ce chunk (taille variable : multiple de 4)
+        private readonly Dictionary<int, float[,,]> _packedBySize = new Dictionary<int, float[,,]>();
+        private readonly Dictionary<int, int[]> _paletteBySize = new Dictionary<int, int[]>();
+        private readonly int _alphaRes;
         public ulong PaletteKey;                   // identifiant compact de la palette (cache de tableaux de couches)
         public readonly float[] LayerTotals;       // présence de chaque couche dans le chunk
         public readonly bool[] Used;
@@ -30,6 +33,18 @@ namespace EasyTerrain.Procedural
         public TreeInstance[] TreeArray = Array.Empty<TreeInstance>();   // copie prête pour Unity, créée hors du thread principal
         public readonly int[][,] Details;          // un tableau [z, x] par prototype d'herbe
 
+        /// <summary>Choisit la taille de palette de ce chunk : tableaux réutilisés d'un chunk à l'autre (aucune allocation en régime établi).</summary>
+        public void UsePaletteSize(int count)
+        {
+            if (!_packedBySize.TryGetValue(count, out float[,,] packed))
+            {
+                _packedBySize[count] = packed = new float[_alphaRes, _alphaRes, count];
+                _paletteBySize[count] = new int[count];
+            }
+            Packed = packed;
+            Palette = _paletteBySize[count];
+        }
+
         public ChunkBuildResult(ChunkBuilder owner, WorldModel m)
         {
             Owner = owner;
@@ -37,10 +52,10 @@ namespace EasyTerrain.Procedural
             int layers = Math.Max(1, m.Layers.Length);
             Heights = new float[n, n];
             Alpha = new float[a, a, layers];
-            Packed = m.UsePalette ? new float[a, a, m.PaletteSize] : Alpha;
-            Palette = new int[Math.Max(1, m.UsePalette ? m.PaletteSize : m.Layers.Length)];
-            if (!m.UsePalette)
-                for (int i = 0; i < Palette.Length; i++) Palette[i] = i;     // palette identité : toutes les couches, dans l'ordre
+            _alphaRes = a;
+            Packed = Alpha;
+            Palette = new int[Math.Max(1, m.Layers.Length)];
+            for (int i = 0; i < Palette.Length; i++) Palette[i] = i;         // palette identité : toutes les couches, dans l'ordre
             LayerTotals = new float[layers];
             Used = new bool[layers];
             Temp = new float[n * n]; Hum = new float[n * n]; Rar = new float[n * n]; Island = new float[n * n];
@@ -338,11 +353,20 @@ namespace EasyTerrain.Procedural
         /// </summary>
         private void PackPalette(ChunkBuildResult r, CancellationToken ct)
         {
-            int layers = _m.Layers.Length, p = _m.PaletteSize, a = _m.AlphaRes;
+            int layers = _m.Layers.Length, a = _m.AlphaRes;
             float[] totals = r.LayerTotals;
             bool[] used = r.Used;
-            int[] palette = r.Palette;
             Array.Clear(used, 0, used.Length);
+
+            // Taille de palette variable : on garde toutes les textures réellement visibles dans le chunk (plus de coupure
+            // à la frontière entre deux chunks), arrondi au multiple de 4 (= une passe de rendu par groupe de 4).
+            float minTotal = a * a * 0.0015f;
+            int present = 0;
+            for (int l = 0; l < layers; l++) if (totals[l] > minTotal) present++;
+            int p = Mathf.Clamp(((Mathf.Max(present, 1) + 3) / 4) * 4, 4, _m.PaletteSize);
+            p = Mathf.Min(p, layers);
+            r.UsePaletteSize(p);
+            int[] palette = r.Palette;
 
             for (int k = 0; k < p; k++)
             {
@@ -358,8 +382,9 @@ namespace EasyTerrain.Procedural
             }
             Array.Sort(palette);
 
-            ulong key = 0;
-            for (int k = 0; k < p; k++) key = (key << 6) | (uint)palette[k];
+            ulong key = 14695981039346656037UL;                           // hachage FNV-1a : la palette peut dépasser 10 couches (6 bits chacune)
+            for (int k = 0; k < p; k++) key = (key ^ (uint)(palette[k] + 1)) * 1099511628211UL;
+            key = (key ^ (uint)p) * 1099511628211UL;
             r.PaletteKey = key;
 
             for (int az = 0; az < a; az++)

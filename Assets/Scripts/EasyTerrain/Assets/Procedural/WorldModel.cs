@@ -252,7 +252,7 @@ namespace EasyTerrain.Procedural
             TreePrototypes = new TreePrototype[treeObjects.Count];
             for (int i = 0; i < treeObjects.Count; i++) TreePrototypes[i] = new TreePrototype { prefab = treeObjects[i] };
 
-            // Palette locale : un chunk n'affiche que ses N textures les plus présentes (N = 4 -> une seule passe de rendu).
+            // Palette locale : taille variable (multiple de 4) jusqu'à N textures (N = maxLayersPerChunk) ; 4 textures = une seule passe de rendu.
             int cap = s.maxLayersPerChunk;
             PaletteSize = Layers.Length == 0 ? 0 : (cap <= 0 || cap >= Layers.Length ? Layers.Length : cap);
             UsePalette = PaletteSize > 0 && PaletteSize < Layers.Length;
