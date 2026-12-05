@@ -168,7 +168,7 @@ Shader "EasyTerrain/ProceduralWater"
 
                 // Transparence : nulle au contact de la berge, pleine un peu plus loin.
                 float alpha = saturate(depthDiff / 0.35);
-                color = MixFog(color, ComputeFogFactor(i.positionCS.z));
+                color = MixFog(color, ComputeFogFactorZ0ToFar(i.positionCS.w));
                 return half4(color, alpha);
             }
             ENDHLSL

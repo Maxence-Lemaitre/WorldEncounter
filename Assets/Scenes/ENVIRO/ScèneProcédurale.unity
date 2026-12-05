@@ -412,6 +412,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 75f7db7a9582d7a4c8f89f5c74295654, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EasyTerrain.Procedural.ProceduralTerrainStreamer
+  freshWaterMaterial: {fileID: 2100000, guid: 9736f7bb0183cdd4f9274b38c1c7f4b5, type: 2}
   settings: {fileID: 11400000, guid: eb3256c8df6ff8544b31300a700d4049, type: 2}
   target: {fileID: 1346716644}
   generateOnStart: 1

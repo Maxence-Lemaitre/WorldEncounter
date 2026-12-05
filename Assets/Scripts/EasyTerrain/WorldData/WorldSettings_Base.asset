@@ -87,9 +87,9 @@ MonoBehaviour:
   shadowRadiusChunks: 2
   colliderRadiusChunks: 1
   disableReflectionProbes: 1
-  treeDistance: 400
-  treeBillboardDistance: 120
+  treeDistance: 600
+  treeBillboardDistance: 600
   treeCrossFadeLength: 15
-  maxFullLodTrees: 40
+  maxFullLodTrees: 200
   detailObjectDistance: 80
   detailObjectDensity: 0.8

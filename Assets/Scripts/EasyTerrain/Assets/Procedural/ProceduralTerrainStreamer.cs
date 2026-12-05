@@ -166,6 +166,8 @@ namespace EasyTerrain.Procedural
         private void Start()
         {
             if (generateOnStart) Initialize();
+            if (settings != null && settings.distanceFog && GetComponent<ProceduralDistanceFog>() == null)
+                gameObject.AddComponent<ProceduralDistanceFog>().Configure(settings);
         }
 
         private void OnDestroy() => Shutdown();

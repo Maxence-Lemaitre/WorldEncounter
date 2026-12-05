@@ -73,8 +73,8 @@ namespace EasyTerrain.Procedural.EditorTools
             for (int i = 1; i <= 3; i++)
                 Tree(p.foliage, "Rocher " + i, Prefab(NatureKit, "Rock_Medium_" + i), 2.5f, 8f, 64f, 250f, 55f, null, 0.8f, 2.2f, 0.4f, 60f);
 
-            Detail(p.details, "Herbe courte", Prefab(NatureKit, "Grass_Common_Short"), 6, 0.9f, 1.5f, grass, 0.65f, 14f, 30f);
-            Detail(p.details, "Herbe haute", Prefab(NatureKit, "Grass_Common_Tall"), 3, 0.9f, 1.4f, grass, 0.7f, 18f, 25f);
+            Detail(p.details, "Herbe courte", Prefab(NatureKit, "Grass_Common_Short"), 12, 0.9f, 1.5f, grass, 0.65f, 14f, 30f);
+            Detail(p.details, "Herbe haute", Prefab(NatureKit, "Grass_Common_Tall"), 6, 0.9f, 1.4f, grass, 0.7f, 18f, 25f);
             Detail(p.details, "Trèfle", Prefab(NatureKit, "Clover_1"), 3, 0.9f, 1.4f, grass, 0.8f, 10f, 25f);
             Detail(p.details, "Fleur 3", Prefab(NatureKit, "Flower_3_Single"), 2, 0.9f, 1.3f, grass, 0.9f, 10f, 25f);
             Detail(p.details, "Fleur 4", Prefab(NatureKit, "Flower_4_Single"), 2, 0.9f, 1.3f, grass, 0.9f, 10f, 25f);
@@ -99,8 +99,8 @@ namespace EasyTerrain.Procedural.EditorTools
             for (int i = 1; i <= 4; i++)
                 Tree(p.foliage, "Rocher rond " + i, Prefab(NatureKit, "Pebble_Round_" + i), 4f, 2f, 64f, 450f, 45f, null, 1.5f, 4.0f, 0.5f, 40f);
 
-            Detail(p.details, "Herbe folle courte", Prefab(NatureKit, "Grass_Wispy_Short"), 6, 0.9f, 1.5f, dry, 0.6f, 16f, 30f);
-            Detail(p.details, "Herbe folle haute", Prefab(NatureKit, "Grass_Wispy_Tall"), 3, 0.9f, 1.4f, dry, 0.7f, 20f, 25f);
+            Detail(p.details, "Herbe folle courte", Prefab(NatureKit, "Grass_Wispy_Short"), 12, 0.9f, 1.5f, dry, 0.6f, 16f, 30f);
+            Detail(p.details, "Herbe folle haute", Prefab(NatureKit, "Grass_Wispy_Tall"), 6, 0.9f, 1.4f, dry, 0.7f, 20f, 25f);
             Save(p);
         }
 
@@ -122,7 +122,7 @@ namespace EasyTerrain.Procedural.EditorTools
             for (int i = 1; i <= 3; i++)
                 Tree(p.foliage, "Rocher " + i, Prefab(NatureKit, "Rock_Medium_" + i), 7f, 6f, 64f, 600f, 75f, null, 1.0f, 3.0f, 0.5f, 60f);
 
-            Detail(p.details, "Herbe folle courte", Prefab(NatureKit, "Grass_Wispy_Short"), 4, 0.9f, 1.4f, alpine, 0.7f, 16f, 30f);
+            Detail(p.details, "Herbe folle courte", Prefab(NatureKit, "Grass_Wispy_Short"), 8, 0.9f, 1.4f, alpine, 0.7f, 16f, 30f);
             Save(p);
         }
 
@@ -141,7 +141,7 @@ namespace EasyTerrain.Procedural.EditorTools
             for (int i = 1; i <= 3; i++)
                 Tree(p.foliage, "Galet " + i, Prefab(NatureKit, "Pebble_Round_" + i), 6f, 2f, 61f, 80f, 40f, sand, 1.5f, 3.5f, 0.5f, 30f);
 
-            Detail(p.details, "Herbe folle courte", Prefab(NatureKit, "Grass_Wispy_Short"), 4, 0.9f, 1.4f, grass, 0.65f, 14f, 28f);
+            Detail(p.details, "Herbe folle courte", Prefab(NatureKit, "Grass_Wispy_Short"), 8, 0.9f, 1.4f, grass, 0.65f, 14f, 28f);
             Save(p);
         }
         #endregion
@@ -166,6 +166,7 @@ namespace EasyTerrain.Procedural.EditorTools
             TerrainLayer onlyOn, float clumping, float clumpScale, float maxSlope)
         {
             if (prefab == null) return;
+            MakeMeshReadable(prefab);
             foreach (DetailRule r in list) if (r.label == label) return;
             list.Add(new DetailRule
             {
@@ -175,6 +176,21 @@ namespace EasyTerrain.Procedural.EditorTools
                 altitudeRange = new Vector2(0f, 1000f), maxSlope = maxSlope,
                 onlyOnLayer = onlyOn, clumping = clumping, clumpScale = clumpScale
             });
+        }
+
+        /// <summary>Le Terrain lit le maillage des détails côté CPU : sans Read/Write sur le FBX source, l'herbe n'apparaît pas.</summary>
+        private static void MakeMeshReadable(GameObject prefab)
+        {
+            foreach (MeshFilter mf in prefab.GetComponentsInChildren<MeshFilter>())
+            {
+                if (mf.sharedMesh == null) continue;
+                string meshPath = AssetDatabase.GetAssetPath(mf.sharedMesh);
+                if (AssetImporter.GetAtPath(meshPath) is ModelImporter importer && !importer.isReadable)
+                {
+                    importer.isReadable = true;
+                    importer.SaveAndReimport();
+                }
+            }
         }
 
         private static EasyTerrainProfile Profile(string name)

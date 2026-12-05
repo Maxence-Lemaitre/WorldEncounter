@@ -189,7 +189,7 @@ MonoBehaviour:
     useMesh: 1
     prefab: {fileID: 4319443033525955838, guid: a9536883745bce04e8ade848d97a021b, type: 3}
     texture: {fileID: 0}
-    density: 4
+    density: 8
     widthRange: {x: 0.9, y: 1.4}
     heightRange: {x: 0.9, y: 1.4}
     healthyColor: {r: 1, g: 1, b: 1, a: 1}

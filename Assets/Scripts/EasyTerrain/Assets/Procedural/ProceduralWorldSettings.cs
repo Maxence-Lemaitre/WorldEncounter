@@ -143,13 +143,21 @@ namespace EasyTerrain.Procedural
         [Tooltip("Coupe l'influence des Reflection Probes sur le terrain (économise un passage de rendu).")]
         public bool disableReflectionProbes = true;
 
+        [Header("Rendu : brume de distance")]
+        [Tooltip("Brume qui cache la limite du monde chargé, et plan de coupe de la caméra aligné sur cette limite.")]
+        public bool distanceFog = true;
+        [Tooltip("Couleur de l'horizon : à régler proche de la couleur du ciel à l'horizon.")]
+        public Color fogColor = new Color(0.84f, 0.92f, 0.97f, 1f);
+        [Tooltip("Fraction du rayon chargé à laquelle la brume est quasi opaque (0.85 = les chunks du bord sont invisibles).")]
+        [Range(0.3f, 1f)] public float fogFullDistanceRatio = 0.85f;
+
         [Header("Rendu : végétation")]
-        public float treeDistance = 400f;
-        public float treeBillboardDistance = 120f;
+        public float treeDistance = 600f;
+        public float treeBillboardDistance = 600f;
         [Tooltip("Longueur du fondu entre arbre 3D et billboard.")]
         public float treeCrossFadeLength = 15f;
         [Tooltip("Nombre maximal d'arbres affichés en pleine qualité (les autres passent en LOD).")]
-        [Range(1, 200)] public int maxFullLodTrees = 40;
+        [Range(1, 200)] public int maxFullLodTrees = 200;
         public float detailObjectDistance = 80f;
         [Tooltip("Densité d'herbe affichée (0 à 1). 0.8 est à peine visible et soulage le rendu.")]
         [Range(0f, 1f)] public float detailObjectDensity = 0.8f;
