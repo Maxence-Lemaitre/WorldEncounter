@@ -42,6 +42,7 @@ namespace EasyTerrain.Procedural.EditorTools
             public string label; public LayerSpec layer;
             public Vector2 height; public Vector2 slope;
             public float noiseScale = 35f, noiseAmount = 0.35f, weight = 1f;
+            public bool breakRepetition = true;
         }
 
         private static RuleSpec Rule(string label, LayerSpec layer, float h0, float h1, float s0, float s1,
@@ -103,11 +104,139 @@ namespace EasyTerrain.Procedural.EditorTools
                 new Vector2(0.55f, 1f), new Vector2(0f, 0.7f), plateauProfile);
 
             SetupWorldSettings(hills, mountains, plateaus);
+            var islands = SetupIslandBiome(layers);
+            AddBiomeToSettings(SettingsPath, islands);
+            AddBiomeToSettings(LegacySettingsPath, islands);
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log("[Biomes de base] 7 TerrainLayers, 3 profils, 3 biomes et " + SettingsPath + " prêts.");
+            Debug.Log("[Biomes de base] 8 TerrainLayers, 4 profils, 4 biomes (dont îles côtières) et " + SettingsPath + " prêts.");
         }
+
+        #region Îles côtières et eau
+        private const string LegacySettingsPath = "Assets/Scripts/EasyTerrain/WorldData/WorldSettings.asset";
+        private const string CoastTextures = "Assets/Arts/Textures/Coast";
+        private const string WaterFolder = "Assets/Scripts/EasyTerrain/Water";
+        private const string WaterMaterialPath = WaterFolder + "/M_ProceduralWater.mat";
+        private const string FreshWaterMaterialPath = WaterFolder + "/M_FreshWater.mat";
+
+        private static BiomeDefinition SetupIslandBiome(Dictionary<string, TerrainLayer> layers)
+        {
+            var sand = SetupSandLayer();
+            if (sand == null) return null;
+            layers["Island_Sand"] = sand;
+
+            // Sable : fonds marins et plages (la mer est à ~61 m). Roche : falaises. Herbe : intérieur de l'île.
+            var rules = new[]
+            {
+                new RuleSpec { label = "Sable", layer = null, height = new Vector2(0, 66), slope = new Vector2(0, 24), noiseScale = 45f, noiseAmount = 0.25f, breakRepetition = false },
+                new RuleSpec { label = "Herbe", layer = Grass, height = new Vector2(63, 1000), slope = new Vector2(0, 28), noiseScale = 35f, noiseAmount = 0.35f, breakRepetition = false },
+                new RuleSpec { label = "Herbe sèche", layer = DryGrass, height = new Vector2(62, 1000), slope = new Vector2(0, 22), noiseScale = 50f, noiseAmount = 0.6f, weight = 0.7f, breakRepetition = false },
+                new RuleSpec { label = "Roche", layer = Rock, height = new Vector2(0, 1000), slope = new Vector2(28, 90), noiseScale = 35f, noiseAmount = 0.2f, breakRepetition = false },
+            };
+            var profile = SetupProfile("ProfileIslands", rules, layers, 5, sand);
+
+            var biome = SetupBiome("B_IlesCotieres", "Îles côtières", ReliefStyle.Hills, BiomeRarity.Commun,
+                new Vector2(0f, 1f), new Vector2(0f, 1f), profile);
+            biome.isIslandBiome = true;
+            // Le relief des îles est calculé par WorldModel : aucun relief de collines ni de montagnes en plus.
+            biome.heightOffset = 0f; biome.amplitude = 0f; biome.ridgedMix = 0f;
+            EditorUtility.SetDirty(biome);
+            return biome;
+        }
+
+        private static TerrainLayer SetupSandLayer()
+        {
+            // Texture générée par Tools/generate_sand.js (aucune texture de sable CC0 n'était dans le projet).
+            var albedo = LoadTexture(CoastTextures, "Island_Sand_Albedo.png", TextureKind.Albedo);
+            var normal = LoadTexture(CoastTextures, "Island_Sand_Normal.png", TextureKind.Normal);
+            var mask = LoadTexture(CoastTextures, "Island_Sand_Mask.png", TextureKind.Mask);
+            if (albedo == null || normal == null || mask == null) return null;
+
+            string path = LayersFolder + "/Island_Sand.terrainlayer";
+            var layer = AssetDatabase.LoadAssetAtPath<TerrainLayer>(path);
+            if (layer == null)
+            {
+                layer = new TerrainLayer();
+                AssetDatabase.CreateAsset(layer, path);
+            }
+            layer.diffuseTexture = albedo;
+            layer.normalMapTexture = normal;
+            layer.maskMapTexture = mask;
+            layer.normalScale = 1f;
+            layer.tileSize = new Vector2(5f, 5f);
+            EditorUtility.SetDirty(layer);
+            return layer;
+        }
+
+        private static void AddBiomeToSettings(string path, BiomeDefinition biome)
+        {
+            if (biome == null) return;
+            var settings = AssetDatabase.LoadAssetAtPath<ProceduralWorldSettings>(path);
+            if (settings == null || settings.biomes.Contains(biome)) return;
+            settings.biomes.Add(biome);
+            EditorUtility.SetDirty(settings);
+        }
+
+        /// <summary>Crée (ou met à jour) le matériau d'eau procédural et ajoute la surface d'eau à la scène ouverte.</summary>
+        [MenuItem("Easy Terrain/Procedural/Ajouter l'eau à la scène")]
+        public static void AddWaterToScene()
+        {
+            EnsureFolder(WaterFolder);
+            var shader = Shader.Find("EasyTerrain/ProceduralWater");
+            if (shader == null) { Debug.LogError("[Eau] Shader EasyTerrain/ProceduralWater introuvable (erreur de compilation ?)."); return; }
+
+            var material = AssetDatabase.LoadAssetAtPath<Material>(WaterMaterialPath);
+            if (material == null)
+            {
+                material = new Material(shader);
+                AssetDatabase.CreateAsset(material, WaterMaterialPath);
+            }
+            else material.shader = shader;
+            EditorUtility.SetDirty(material);
+
+            // Eau douce (rivières, lacs) : même shader, réglages plus clairs et peu profonds. Créé une fois, jamais écrasé.
+            var fresh = AssetDatabase.LoadAssetAtPath<Material>(FreshWaterMaterialPath);
+            if (fresh == null)
+            {
+                fresh = new Material(shader);
+                fresh.SetColor("_ShallowColor", new Color(0.24f, 0.55f, 0.52f, 1f));
+                fresh.SetColor("_DeepColor", new Color(0.03f, 0.2f, 0.26f, 1f));
+                fresh.SetFloat("_DepthDistance", 4f);
+                fresh.SetFloat("_ClarityDepth", 3f);
+                fresh.SetFloat("_FoamWidth", 0.6f);
+                fresh.SetFloat("_WaveScale", 7f);
+                fresh.SetFloat("_WaveSpeed", 0.9f);
+                AssetDatabase.CreateAsset(fresh, FreshWaterMaterialPath);
+            }
+            else fresh.shader = shader;
+            EditorUtility.SetDirty(fresh);
+            var streamerForWater = Object.FindAnyObjectByType<ProceduralTerrainStreamer>();
+            if (streamerForWater != null)
+            {
+                var sso = new SerializedObject(streamerForWater);
+                sso.FindProperty("freshWaterMaterial").objectReferenceValue = fresh;
+                sso.ApplyModifiedProperties();
+                UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(streamerForWater.gameObject.scene);
+            }
+
+            var existing = Object.FindAnyObjectByType<EasyTerrain.Water.ProceduralWaterSurface>();
+            if (existing == null)
+            {
+                var go = new GameObject("Water");
+                existing = go.AddComponent<EasyTerrain.Water.ProceduralWaterSurface>();
+                Undo.RegisterCreatedObjectUndo(go, "Ajouter l'eau");
+            }
+            var so = new SerializedObject(existing);
+            so.FindProperty("waterMaterial").objectReferenceValue = material;
+            var streamer = Object.FindAnyObjectByType<ProceduralTerrainStreamer>();
+            if (streamer != null) so.FindProperty("streamer").objectReferenceValue = streamer;
+            so.ApplyModifiedProperties();
+            UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(existing.gameObject.scene);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Eau] Surface d'eau ajoutée à la scène (enregistre la scène).");
+        }
+        #endregion
 
         #region Textures et couches
         private static TerrainLayer SetupLayer(LayerSpec spec)
@@ -164,7 +293,7 @@ namespace EasyTerrain.Procedural.EditorTools
 
         #region Profils, biomes, réglages
         private static EasyTerrainProfile SetupProfile(string name, RuleSpec[] rules,
-            Dictionary<string, TerrainLayer> layers, int seed)
+            Dictionary<string, TerrainLayer> layers, int seed, TerrainLayer fallbackLayer = null)
         {
             string path = ProfilesFolder + "/" + name + ".asset";
             var profile = AssetDatabase.LoadAssetAtPath<EasyTerrainProfile>(path);
@@ -181,12 +310,13 @@ namespace EasyTerrain.Procedural.EditorTools
                 // Une règle existante (même libellé) garde ses réglages d'anti-répétition ; seules les valeurs du brief sont réappliquées.
                 var rule = profile.layers.Find(r => r.label == spec.label) ?? new LayerRule();
                 rule.label = spec.label;
-                rule.layer = layers[spec.layer.name];
+                rule.layer = spec.layer != null ? layers[spec.layer.name] : fallbackLayer;
                 rule.weight = spec.weight;
                 rule.heightRange = spec.height;
                 rule.slopeRange = spec.slope;
                 rule.noiseScale = spec.noiseScale;
                 rule.noiseAmount = spec.noiseAmount;
+                if (!spec.breakRepetition) rule.breakRepetition = false; // une variante coûte une 2e texture dans la palette du chunk
                 wanted.Add(rule);
             }
             profile.layers = wanted;

@@ -1,0 +1,201 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79c9589d6e462e74c9ad9917618f0cb1, type: 3}
+  m_Name: ProfileIslands
+  m_EditorClassIdentifier: Assembly-CSharp::EasyTerrain.EasyTerrainProfile
+  seed: 5
+  layers:
+  - label: Sable
+    layer: {fileID: 8574412962073106934, guid: eaefb123aa4ca204b9ac837196d8d075, type: 2}
+    weight: 1
+    heightRange: {x: 0, y: 66}
+    heightFalloff: 8
+    slopeRange: {x: 0, y: 24}
+    slopeFalloff: 6
+    noiseScale: 45
+    noiseAmount: 0.25
+    breakRepetition: 0
+    variantLayer: {fileID: 0}
+    variantTileScale: 0.37
+    breakupNoiseScale: 14
+    breakupAmount: 0.5
+    breakupSharpness: 0.5
+  - label: Herbe
+    layer: {fileID: 8574412962073106934, guid: ce14a0a9059db034cbe2147b68e98646, type: 2}
+    weight: 1
+    heightRange: {x: 63, y: 1000}
+    heightFalloff: 8
+    slopeRange: {x: 0, y: 28}
+    slopeFalloff: 6
+    noiseScale: 35
+    noiseAmount: 0.35
+    breakRepetition: 0
+    variantLayer: {fileID: 0}
+    variantTileScale: 0.37
+    breakupNoiseScale: 14
+    breakupAmount: 0.5
+    breakupSharpness: 0.5
+  - label: "Herbe s\xE8che"
+    layer: {fileID: 8574412962073106934, guid: e2108cf675b54cb4ea47f736b7f49732, type: 2}
+    weight: 0.7
+    heightRange: {x: 62, y: 1000}
+    heightFalloff: 8
+    slopeRange: {x: 0, y: 22}
+    slopeFalloff: 6
+    noiseScale: 50
+    noiseAmount: 0.6
+    breakRepetition: 0
+    variantLayer: {fileID: 0}
+    variantTileScale: 0.37
+    breakupNoiseScale: 14
+    breakupAmount: 0.5
+    breakupSharpness: 0.5
+  - label: Roche
+    layer: {fileID: 8574412962073106934, guid: 1ffe2d55a9f2f3349ac1ab8631f6474c, type: 2}
+    weight: 1
+    heightRange: {x: 0, y: 1000}
+    heightFalloff: 8
+    slopeRange: {x: 28, y: 90}
+    slopeFalloff: 6
+    noiseScale: 35
+    noiseAmount: 0.2
+    breakRepetition: 0
+    variantLayer: {fileID: 0}
+    variantTileScale: 0.37
+    breakupNoiseScale: 14
+    breakupAmount: 0.5
+    breakupSharpness: 0.5
+  trees:
+  - label: Palmier 1
+    prefab: {fileID: 6156980018466666383, guid: 021e8bed21c894f4dad7b8fbb7830a11, type: 3}
+    treesPerHectare: 3
+    minSpacing: 6
+    heightRange: {x: 63, y: 120}
+    maxSlope: 22
+    onlyOnLayer: {fileID: 0}
+    minLayerWeight: 0.5
+    scaleRange: {x: 1.6, y: 2.6}
+    colorVariation: 0.15
+    clumping: 0.6
+    clumpScale: 50
+  - label: Palmier 2
+    prefab: {fileID: 6262667226442172675, guid: 05dad2464858fbe45a07fcb47ca0c571, type: 3}
+    treesPerHectare: 3
+    minSpacing: 6
+    heightRange: {x: 63, y: 120}
+    maxSlope: 22
+    onlyOnLayer: {fileID: 0}
+    minLayerWeight: 0.5
+    scaleRange: {x: 1.6, y: 2.6}
+    colorVariation: 0.15
+    clumping: 0.6
+    clumpScale: 50
+  - label: Palmier 3
+    prefab: {fileID: 5838805153262428060, guid: e2d63a503df6fdf4a811d42ad9ae7cc0, type: 3}
+    treesPerHectare: 3
+    minSpacing: 6
+    heightRange: {x: 63, y: 120}
+    maxSlope: 22
+    onlyOnLayer: {fileID: 0}
+    minLayerWeight: 0.5
+    scaleRange: {x: 1.6, y: 2.6}
+    colorVariation: 0.15
+    clumping: 0.6
+    clumpScale: 50
+  - label: Palmier 4
+    prefab: {fileID: 835894804577571040, guid: 80c3c7b4363a6734ba57b701dae6c7b3, type: 3}
+    treesPerHectare: 3
+    minSpacing: 6
+    heightRange: {x: 63, y: 120}
+    maxSlope: 22
+    onlyOnLayer: {fileID: 0}
+    minLayerWeight: 0.5
+    scaleRange: {x: 1.6, y: 2.6}
+    colorVariation: 0.15
+    clumping: 0.6
+    clumpScale: 50
+  foliage:
+  - label: Buisson
+    prefab: {fileID: 1082104289294670211, guid: 7cef8ade894b3a54b8da942fca1036da, type: 3}
+    treesPerHectare: 5
+    minSpacing: 3
+    heightRange: {x: 63, y: 120}
+    maxSlope: 28
+    onlyOnLayer: {fileID: 8574412962073106934, guid: ce14a0a9059db034cbe2147b68e98646, type: 2}
+    minLayerWeight: 0.45
+    scaleRange: {x: 1, y: 1.6}
+    colorVariation: 0.15
+    clumping: 0.7
+    clumpScale: 30
+  - label: "Foug\xE8re"
+    prefab: {fileID: 8489048220378209365, guid: aae97d8180b76a8408ea7beb7b2cc4c3, type: 3}
+    treesPerHectare: 8
+    minSpacing: 2
+    heightRange: {x: 63, y: 120}
+    maxSlope: 30
+    onlyOnLayer: {fileID: 8574412962073106934, guid: ce14a0a9059db034cbe2147b68e98646, type: 2}
+    minLayerWeight: 0.45
+    scaleRange: {x: 1.2, y: 2}
+    colorVariation: 0.15
+    clumping: 0.8
+    clumpScale: 25
+  - label: Galet 1
+    prefab: {fileID: 6401567223073010145, guid: ebf812a30779f0847a08191ca88b2dd4, type: 3}
+    treesPerHectare: 6
+    minSpacing: 2
+    heightRange: {x: 61, y: 80}
+    maxSlope: 40
+    onlyOnLayer: {fileID: 8574412962073106934, guid: eaefb123aa4ca204b9ac837196d8d075, type: 2}
+    minLayerWeight: 0.45
+    scaleRange: {x: 1.5, y: 3.5}
+    colorVariation: 0.15
+    clumping: 0.5
+    clumpScale: 30
+  - label: Galet 2
+    prefab: {fileID: 6298892135822951850, guid: f32c911543e3da643a8b77ae2da274d8, type: 3}
+    treesPerHectare: 6
+    minSpacing: 2
+    heightRange: {x: 61, y: 80}
+    maxSlope: 40
+    onlyOnLayer: {fileID: 8574412962073106934, guid: eaefb123aa4ca204b9ac837196d8d075, type: 2}
+    minLayerWeight: 0.45
+    scaleRange: {x: 1.5, y: 3.5}
+    colorVariation: 0.15
+    clumping: 0.5
+    clumpScale: 30
+  - label: Galet 3
+    prefab: {fileID: 8374794974601221421, guid: 8f5ab39a6b8539142a83add4a4c643da, type: 3}
+    treesPerHectare: 6
+    minSpacing: 2
+    heightRange: {x: 61, y: 80}
+    maxSlope: 40
+    onlyOnLayer: {fileID: 8574412962073106934, guid: eaefb123aa4ca204b9ac837196d8d075, type: 2}
+    minLayerWeight: 0.45
+    scaleRange: {x: 1.5, y: 3.5}
+    colorVariation: 0.15
+    clumping: 0.5
+    clumpScale: 30
+  details:
+  - label: Herbe folle courte
+    useMesh: 1
+    prefab: {fileID: 4319443033525955838, guid: a9536883745bce04e8ade848d97a021b, type: 3}
+    texture: {fileID: 0}
+    density: 4
+    widthRange: {x: 0.9, y: 1.4}
+    heightRange: {x: 0.9, y: 1.4}
+    healthyColor: {r: 1, g: 1, b: 1, a: 1}
+    dryColor: {r: 0.85, g: 0.8, b: 0.65, a: 1}
+    altitudeRange: {x: 0, y: 1000}
+    maxSlope: 28
+    onlyOnLayer: {fileID: 8574412962073106934, guid: ce14a0a9059db034cbe2147b68e98646, type: 2}
+    clumping: 0.65
+    clumpScale: 14

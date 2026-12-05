@@ -32,13 +32,20 @@ namespace EasyTerrain.Procedural
         public float TMin, TMax, HMin, HMax, Falloff;
         public float RarityMin, Priority;
         public float HeightOffset, Amplitude, RidgedMix;
+        public bool IsIsland;
         public RuntimeLayerRule[] Layers = new RuntimeLayerRule[0];
     }
 
     /// <summary>Résultat de l'échantillonnage d'une colonne du monde.</summary>
     public struct ColumnSample
     {
-        public float Height01, Temperature, Humidity, Rarity;
+        public float Height01, Temperature, Humidity, Rarity, Island;
+        /// <summary>Niveau (0..1) de l'eau douce (rivière ou lac) à cet endroit, ou -1 s'il n'y en a pas.</summary>
+        public float Water01;
+        /// <summary>Courant de la rivière (direction unitaire et vitesse 0..1), nul pour un lac.</summary>
+        public float FlowX, FlowZ, FlowSpeed;
+        /// <summary>Continentalité 0..1 (0 = océan lointain) : sert de pente générale vers la côte pour le drainage.</summary>
+        public float Continent;
     }
     #endregion
 
@@ -75,7 +82,16 @@ namespace EasyTerrain.Procedural
         internal readonly RuntimeTreeRule[] TreeRules;
         internal readonly RuntimeDetailRule[] DetailRules;
         internal readonly int FallbackBiome = 0;
+        /// <summary>Indice du biome des îles côtières (-1 = aucun biome marqué "îles").</summary>
+        internal readonly int IslandBiome = -1;
 
+        private readonly RiverNetwork _rivers;
+        private readonly float _lakeCell, _lakeChance, _lakeDepth01, _lakeMinAlt;
+        private readonly Vector2 _lakeRadius;
+        private readonly int _sLake;
+        private readonly System.Collections.Concurrent.ConcurrentDictionary<long, float> _lakeLevels = new System.Collections.Concurrent.ConcurrentDictionary<long, float>();
+        private readonly float _islandScale, _islandCoverage, _islandHeight, _cliffRatio;
+        private readonly int _sIsland, _sCliff;
         private readonly float _oceanFloor, _landBase, _inlandRise, _landThr;
         private readonly float _continentScale, _erosionScale, _mountainScale, _hillScale, _peakScale, _microScale, _warpScale;
         private readonly float _hillAmp, _mountainHeight, _microAmp, _warpStrength;
@@ -83,12 +99,14 @@ namespace EasyTerrain.Procedural
         private readonly int _sWarpX, _sWarpZ, _sCont, _sEro, _sMtn, _sHill, _sRidge, _sMicro, _sTemp, _sHum, _sRar;
 
         [ThreadStatic] private static float[] _tlsWeights;
+        [ThreadStatic] private static float[] _tlsWeights2;
+        [ThreadStatic] private static float[] _tlsWeights3;
         #endregion
 
         #region Construction
-        public WorldModel(ProceduralWorldSettings s)
+        public WorldModel(ProceduralWorldSettings s, int? seedOverride = null)
         {
-            Seed = s.seed;
+            Seed = seedOverride ?? s.seed;
             ChunkSize = s.chunkSize; WorldHeight = s.worldHeight; SeaLevel = s.seaLevel;
             HeightRes = s.heightmapResolution; AlphaRes = s.alphamapResolution;
             DetailRes = s.detailResolution; DetailPerPatch = s.detailPerPatch;
@@ -107,6 +125,14 @@ namespace EasyTerrain.Procedural
             _sEro = NoiseMath.SubSeed(Seed, 4); _sMtn = NoiseMath.SubSeed(Seed, 5); _sHill = NoiseMath.SubSeed(Seed, 6);
             _sRidge = NoiseMath.SubSeed(Seed, 7); _sMicro = NoiseMath.SubSeed(Seed, 8); _sTemp = NoiseMath.SubSeed(Seed, 9);
             _sHum = NoiseMath.SubSeed(Seed, 10); _sRar = NoiseMath.SubSeed(Seed, 11);
+            _sIsland = NoiseMath.SubSeed(Seed, 12); _sCliff = NoiseMath.SubSeed(Seed, 13);
+            _rivers = new RiverNetwork(this, s, Seed);
+            _lakeCell = Mathf.Max(200f, s.lakeCellSize); _lakeChance = s.lakeChance;
+            _lakeDepth01 = Mathf.Max(0f, s.lakeDepth) / Mathf.Max(1f, s.worldHeight); _lakeMinAlt = s.lakeMinAltitude;
+            _lakeRadius = new Vector2(Mathf.Max(10f, s.lakeRadius.x), Mathf.Max(Mathf.Max(10f, s.lakeRadius.x), s.lakeRadius.y));
+            _sLake = NoiseMath.SubSeed(Seed, 15);
+            _islandScale = Mathf.Max(50f, s.islandScale); _islandCoverage = s.islandCoverage;
+            _islandHeight = s.islandHeight; _cliffRatio = s.cliffRatio;
 
             var layerList = new List<TerrainLayer>();
             var layerIndex = new Dictionary<TerrainLayer, int>();
@@ -130,8 +156,10 @@ namespace EasyTerrain.Procedural
                     Falloff = Mathf.Max(0.01f, def.climateFalloff),
                     RarityMin = s.RarityThreshold(def.rarity),
                     Priority = 1f + (int)def.rarity * s.rarityPriorityBonus,
-                    HeightOffset = def.heightOffset, Amplitude = def.amplitude, RidgedMix = def.ridgedMix
+                    HeightOffset = def.heightOffset, Amplitude = def.amplitude, RidgedMix = def.ridgedMix,
+                    IsIsland = def.isIslandBiome
                 };
+                if (def.isIslandBiome && IslandBiome < 0) IslandBiome = biomeIndex;
 
                 EasyTerrainProfile profile = def.profile;
                 if (profile != null)
@@ -287,7 +315,10 @@ namespace EasyTerrain.Procedural
         /// <summary>
         /// Calcule altitude (0..1) et climat en un point du monde. "weights" reçoit le poids de chaque biome (somme = 1).
         /// </summary>
-        public void SampleColumn(double wx, double wz, float[] weights, out ColumnSample col)
+        public void SampleColumn(double wx, double wz, float[] weights, out ColumnSample col) =>
+            SampleColumnCore(wx, wz, weights, out col, true);
+
+        private void SampleColumnCore(double wx, double wz, float[] weights, out ColumnSample col, bool withWater)
         {
             // Déformation du domaine : casse l'aspect "bruit" des formes.
             float sx = (float)(wx / _warpScale), sz = (float)(wz / _warpScale);
@@ -307,7 +338,10 @@ namespace EasyTerrain.Procedural
             hum = Mathf.Clamp01(hum + (1f - inland) * 0.12f);
             float rar = NoiseMath.Fbm01(px / _rarScale + 91.1f, pz / _rarScale + 17.9f, 3, _sRar);
 
-            EvaluateBiomeWeights(temp, hum, rar, weights);
+
+            // Îles côtières : relief propre aux îles (plages douces ou falaises), puis poids du biome des îles.
+            float islandMask = IslandMask(px, pz, c, land, out float islandHeight01);
+            EvaluateBiomeWeights(temp, hum, rar, weights, islandMask);
 
             float offset = 0f, amp = 0f, ridgedMix = 0f;
             for (int i = 0; i < Biomes.Length; i++)
@@ -339,9 +373,167 @@ namespace EasyTerrain.Procedural
                 + massif * (ridge * 2.6f * _mountainHeight * amp * (0.4f + 0.6f * rugged) + valleyDetail * amp)
                 + NoiseMath.Fbm(px / _microScale, pz / _microScale, 3, _sMicro) * _microAmp;
 
+            if (islandMask > 0f)
+            {
+                // Intérieur de l'île : collines douces (grande échelle) + petites bosses, sans toucher au bord (plage ou falaise).
+                float inner = Mathf.SmoothStep(0.35f, 0.9f, islandMask);
+                float rolling = NoiseMath.Fbm(px / 170f, pz / 170f, 4, _sIsland + 9) * 0.05f * inner
+                              + NoiseMath.Fbm(px / 55f, pz / 55f, 3, _sIsland + 5) * 0.008f * inner;
+                h = Mathf.Lerp(h, islandHeight01 + rolling, Mathf.SmoothStep(0f, 0.12f, islandMask));
+            }
+
+            float water = -1f, flowX = 0f, flowZ = 0f, flowSpeed = 0f;
+            if (withWater)
+            {
+                // Priorité : lac, puis étang (point bas d'un bassin), puis rivière.
+                if (!ApplyLake(wx, wz, ref h, ref water) && islandMask < 0.02f && h > SeaLevel + 0.002f)
+                {
+                    if (!ApplyPond(wx, wz, ref h, ref water))
+                        ApplyRiver(wx, wz, ref h, ref water, ref flowX, ref flowZ, ref flowSpeed);
+                }
+            }
+
             col.Height01 = Mathf.Clamp01(h);
+            col.Water01 = water;
+            col.FlowX = flowX; col.FlowZ = flowZ; col.FlowSpeed = flowSpeed; col.Continent = c;
+            col.Island = islandMask;
             col.Temperature = temp; col.Humidity = hum; col.Rarity = rar;
         }
+
+        #region Eau douce
+        /// <summary>Terrain nu (sans eau douce) : sert au réseau hydrographique pour connaître les altitudes.</summary>
+        internal void SampleTerrainOnly(double wx, double wz, out float height01, out float island) =>
+            SampleTerrainOnly(wx, wz, out height01, out island, out float _);
+
+        internal void SampleTerrainOnly(double wx, double wz, out float height01, out float island, out float continent)
+        {
+            float[] w = _tlsWeights3;
+            if (w == null || w.Length != Biomes.Length) _tlsWeights3 = w = new float[Biomes.Length];
+            SampleColumnCore(wx, wz, w, out ColumnSample c, false);
+            height01 = c.Height01; island = c.Island; continent = c.Continent;
+        }
+
+        /// <summary>
+        /// Rivière du réseau hydrographique : creuse le lit, aplanit la vallée, relève les berges au-dessus de l'eau
+        /// (l'eau ne flotte jamais au-dessus du terrain) et renvoie le niveau d'eau et le courant.
+        /// </summary>
+        private void ApplyRiver(double wx, double wz, ref float h, ref float water, ref float flowX, ref float flowZ, ref float flowSpeed)
+        {
+            if (!_rivers.Enabled || !_rivers.QueryRiver((float)wx, (float)wz, out RiverHit r)) return;
+
+            float w = r.HalfWidth, d = r.Distance, level = r.Level;
+            if (d > w * 2.4f + r.Valley + 40f) return;
+
+            // Vallée : plus étroite quand la pente est forte (pas de terrasse sur un versant).
+            float steep = Mathf.Clamp01(r.Speed);
+            float valleyWidth = r.Valley * Mathf.Lerp(1f, 0.3f, steep);
+            float valley = 1f - Smooth(w * 1.2f, w * 1.2f + valleyWidth, d);
+            h = Mathf.Lerp(h, level + 0.0006f, valley * 0.65f);
+
+            // Chenal : profil parabolique, toujours sous la surface.
+            float t = d / w;
+            float bed = level - r.Depth01 * (1f - Mathf.Min(1f, t * t));
+            float channel = 1f - Smooth(0.75f * w, 1.35f * w, d);
+            h = Mathf.Lerp(h, bed, channel);
+
+            // Berges : le sol voisin ne descend pas sous la surface.
+            if (d > 0.7f * w)
+            {
+                float bank = 1f - Smooth(w * 1.3f, w * 2.4f, d);
+                h = Mathf.Lerp(h, Mathf.Max(h, level + 0.0004f), bank);
+            }
+
+            if (d < w * 1.05f)
+            {
+                water = level; flowX = r.FlowX; flowZ = r.FlowZ; flowSpeed = r.Speed;
+            }
+        }
+
+        /// <summary>Étang au point bas d'un grand bassin versant : la rivière s'y jette.</summary>
+        private bool ApplyPond(double wx, double wz, ref float h, ref float water)
+        {
+            if (!_rivers.Enabled || !_rivers.QueryPond((float)wx, (float)wz, out PondHit p)) return false;
+            return CarveBasin(wx, wz, p.X, p.Z, p.Radius, p.Level, Mathf.Max(_lakeDepth01 * 0.5f, 0.004f), 77, ref h, ref water);
+        }
+
+        /// <returns>true si ce point est sous l'influence d'un lac (cuvette, eau ou berge).</returns>
+        private bool ApplyLake(double wx, double wz, ref float h, ref float water)
+        {
+            if (_lakeChance <= 0f) return false;
+            int cx0 = Mathf.FloorToInt((float)(wx / _lakeCell)), cz0 = Mathf.FloorToInt((float)(wz / _lakeCell));
+            for (int dz = -1; dz <= 1; dz++)
+            for (int dx = -1; dx <= 1; dx++)
+            {
+                int cx = cx0 + dx, cz = cz0 + dz;
+                if (NoiseMath.Hash01(cx, cz, _sLake) > _lakeChance) continue;
+
+                float lx = (cx + 0.15f + 0.7f * NoiseMath.Hash01(cx, cz, _sLake + 1)) * _lakeCell;
+                float lz = (cz + 0.15f + 0.7f * NoiseMath.Hash01(cx, cz, _sLake + 2)) * _lakeCell;
+                float radius = Mathf.Lerp(_lakeRadius.x, _lakeRadius.y, NoiseMath.Hash01(cx, cz, _sLake + 3));
+                float ddx = (float)(wx - lx), ddz = (float)(wz - lz);
+                if (ddx * ddx + ddz * ddz > radius * radius * 4.4f) continue;
+
+                // Niveau = point le plus bas du pourtour ; lac refusé si le terrain est trop pentu autour (sinon il faudrait une digue).
+                float lakeLevel = LakeLevel(cx, cz, lx, lz, radius);
+                if (lakeLevel < 0f) continue;
+                if (CarveBasin(wx, wz, lx, lz, radius, lakeLevel, _lakeDepth01, _sLake + 4 + cx * 7 + cz * 3, ref h, ref water)) return true;
+            }
+            return false;
+        }
+
+        /// <summary>Cuvette à bord irrégulier : creuse sous "level", relève un peu la berge, pose l'eau.</summary>
+        private static bool CarveBasin(double wx, double wz, float lx, float lz, float radius, float level, float depth01, int shapeSeed, ref float h, ref float water)
+        {
+            float ddx = (float)(wx - lx), ddz = (float)(wz - lz);
+            float d = Mathf.Sqrt(ddx * ddx + ddz * ddz);
+            float ang = Mathf.Atan2(ddz, ddx);
+            float wobble = 1f + 0.3f * NoiseMath.Perlin(Mathf.Cos(ang) * 1.4f + shapeSeed * 0.37f, Mathf.Sin(ang) * 1.4f - shapeSeed * 0.11f, shapeSeed);
+            float dr = d / (radius * wobble);
+            if (dr >= 1.9f) return false;
+
+            float bed = level - depth01 * (1f - Mathf.Min(1f, dr * dr));
+            if (dr < 1f)
+            {
+                h = Mathf.Lerp(bed, Mathf.Max(h, level), Smooth(0.85f, 1f, dr));
+            }
+            else
+            {
+                float rim = level + 0.0045f * Smooth(1f, 1.25f, dr);
+                float k = 1f - Smooth(1.25f, 1.9f, dr);
+                h = Mathf.Lerp(h, Mathf.Max(h, rim), k);
+            }
+            if (dr < 1.05f && h < level - 0.0001f) water = level;
+            return true;
+        }
+
+        /// <summary>Vrai smoothstep (comme HLSL) : 0 sous a, 1 au-dessus de b. Mathf.SmoothStep n'est pas équivalent.</summary>
+        private static float Smooth(float a, float b, float x)
+        {
+            float t = Mathf.Clamp01((x - a) / (b - a));
+            return t * t * (3f - 2f * t);
+        }
+
+        private float LakeLevel(int cx, int cz, float lx, float lz, float radius)
+        {
+            long key = ((long)cx << 32) ^ (uint)cz;
+            if (_lakeLevels.TryGetValue(key, out float cached)) return cached;
+            float[] w = _tlsWeights2;
+            if (w == null || w.Length != Biomes.Length) _tlsWeights2 = w = new float[Biomes.Length];
+
+            SampleColumnCore(lx, lz, w, out ColumnSample c, false);
+            float lo = c.Height01, hi = c.Height01;
+            float ring = radius * 1.35f;
+            for (int i = 0; i < 8; i++)
+            {
+                float a = i * (Mathf.PI * 0.25f);
+                SampleColumnCore(lx + Mathf.Cos(a) * ring, lz + Mathf.Sin(a) * ring, w, out ColumnSample p, false);
+                lo = Mathf.Min(lo, p.Height01); hi = Mathf.Max(hi, p.Height01);
+            }
+            float level = (lo >= _lakeMinAlt && hi - lo <= 0.03f) ? lo - 0.001f : -1f;   // 0.03 ≈ 15 m de dénivelé max
+            _lakeLevels[key] = level;
+            return level;
+        }
+        #endregion
 
         private static float SoftCap(float x)
         {
@@ -350,12 +542,50 @@ namespace EasyTerrain.Procedural
         }
 
         /// <summary>Poids de chaque biome (somme = 1) selon climat et rareté, avec transitions douces.</summary>
-        public void EvaluateBiomeWeights(float temp, float hum, float rar, float[] w)
+        public void EvaluateBiomeWeights(float temp, float hum, float rar, float[] w, float island = 0f)
+        {
+            EvaluateClimateWeights(temp, hum, rar, w);
+            if (island <= 0f || IslandBiome < 0) return;
+            float k = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.02f, 0.2f, island));
+            for (int i = 0; i < w.Length; i++) w[i] *= 1f - k;
+            w[IslandBiome] += k;
+        }
+
+        /// <summary>
+        /// Masque des îles (0 = mer ou continent, 1 = coeur d'île) et altitude 0..1 du relief d'île.
+        /// Les îles n'existent que dans l'eau, près des côtes. Une partie du littoral est en falaise, le reste en plage.
+        /// </summary>
+        private float IslandMask(float px, float pz, float continent, float land, out float height01)
+        {
+            height01 = 0f;
+            if (IslandBiome < 0 || land > 0.98f) return 0f;
+
+            float coastBand = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(_landThr - 0.32f, _landThr - 0.1f, continent));
+            float blob = NoiseMath.Spread(NoiseMath.Fbm01(px / _islandScale + 40.3f, pz / _islandScale - 17.9f, 4, _sIsland));
+            float v = blob + (coastBand - 1f) * 0.55f - (_islandCoverage - 0.5f) * 0.3f;
+            float m = Mathf.Clamp01(Mathf.InverseLerp(0.55f, 0.88f, v)) * (1f - land);
+            if (m <= 0f) return 0f;
+
+            float cliffN = NoiseMath.Spread(NoiseMath.Fbm01(px / (_islandScale * 0.45f) - 63.1f, pz / (_islandScale * 0.45f) + 8.7f, 3, _sCliff));
+            float t = 1f - _cliffRatio;
+            float cliff = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(t - 0.08f, t + 0.08f, cliffN));
+
+            float sea = SeaLevel, foot = sea - 0.04f;
+            // Plage : pente très douce jusqu'au niveau de la mer puis remontée lente vers l'intérieur.
+            float beach = foot + 0.055f * Mathf.SmoothStep(0f, 0.55f, m) + _islandHeight * Mathf.SmoothStep(0.45f, 1f, m);
+            // Falaise : mur très raide sur le premier cinquième du masque, puis plateau.
+            float cliffH = foot + (0.04f + _islandHeight) * Mathf.SmoothStep(0f, 0.22f, m) + 0.015f * m;
+            height01 = Mathf.Lerp(beach, cliffH, cliff);
+            return m;
+        }
+
+        private void EvaluateClimateWeights(float temp, float hum, float rar, float[] w)
         {
             float sum = 0f;
             for (int i = 0; i < Biomes.Length; i++)
             {
                 RuntimeBiome b = Biomes[i];
+                if (b.IsIsland) { w[i] = 0f; continue; }
                 float fit = Fit(temp, b.TMin, b.TMax, b.Falloff) * Fit(hum, b.HMin, b.HMax, b.Falloff);
                 float v = 0f;
                 if (fit > 0.0001f)

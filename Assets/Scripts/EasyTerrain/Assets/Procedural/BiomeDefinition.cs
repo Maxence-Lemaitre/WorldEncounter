@@ -40,6 +40,10 @@ namespace EasyTerrain.Procedural
         [Tooltip("Style utilisé par ApplyPreset (clic droit sur le composant > Appliquer le préréglage de relief).")]
         public ReliefStyle reliefStyle = ReliefStyle.Hills;
 
+        [Header("Îles côtières")]
+        [Tooltip("Coché : ce biome ne dépend pas du climat. Il couvre uniquement les îles générées dans la mer près des côtes (réglages 'Îles côtières' du ProceduralWorldSettings). Un seul biome par monde.")]
+        public bool isIslandBiome;
+
         [Header("Apparence (outil EasyTerrain)")]
         public EasyTerrainProfile profile;
 

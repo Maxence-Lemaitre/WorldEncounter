@@ -57,6 +57,44 @@ namespace EasyTerrain.Procedural
         public float warpScale = 700f;
         public float warpStrength = 120f;
 
+        [Header("Îles côtières (biome marqué 'Île')")]
+        [Tooltip("Taille des archipels en mètres. Plus grand = îles plus grandes et plus espacées.")]
+        public float islandScale = 700f;
+        [Tooltip("Quantité d'îles (0 = très peu, 1 = beaucoup).")]
+        [Range(0f, 1f)] public float islandCoverage = 0.5f;
+        [Tooltip("Hauteur du plateau de l'île au-dessus de la mer, en fraction de la hauteur du monde (0.07 = environ 36 m pour 512 m).")]
+        [Range(0.01f, 0.2f)] public float islandHeight = 0.07f;
+        [Tooltip("Part du littoral en falaise (0 = que des plages, 1 = que des falaises).")]
+        [Range(0f, 1f)] public float cliffRatio = 0.45f;
+
+        [Header("Eau douce : rivières")]
+        [Tooltip("Espacement (m) des points du réseau hydrographique : l'eau descend de point en point vers le voisin le plus bas. Plus petit = ruisseaux plus fins et plus nombreux.")]
+        public float riverNodeSpacing = 220f;
+        [Tooltip("Amplitude des méandres (0 = tracé droit, 1 = très sinueux).")]
+        [Range(0f, 1f)] public float riverMeander = 0.55f;
+        [Tooltip("Ancien réglage, remplacé par riverNodeSpacing. Non utilisé.")]
+        public float riverScale = 1600f;
+        [Tooltip("Demi-largeur (m) d'une rivière moyenne (9 = 18 m de large). Les ruisseaux sont plus fins, les grands cours d'eau jusqu'à ~1,9x. 0 = pas de rivières.")]
+        public float riverWidth = 9f;
+        [Tooltip("Profondeur du lit en mètres.")]
+        public float riverDepth = 4f;
+        [Tooltip("Largeur (m) de la vallée aplanie de chaque côté de la rivière.")]
+        public float riverValley = 140f;
+        [Tooltip("Plus haut = rivières qui naissent plus près des sommets (bassin versant minimal plus petit) et réseau plus dense.")]
+        [Range(0f, 1f)] public float riverDensity = 1f;
+
+        [Header("Eau douce : lacs de montagne")]
+        [Tooltip("Taille de la grille de lacs en mètres : au plus un lac par case.")]
+        public float lakeCellSize = 1400f;
+        [Tooltip("Probabilité qu'une case contienne un lac (il n'apparaît que si le terrain y est assez haut). 0 = pas de lacs.")]
+        [Range(0f, 1f)] public float lakeChance = 0.6f;
+        [Tooltip("Rayon minimal et maximal des lacs, en mètres.")]
+        public Vector2 lakeRadius = new Vector2(60f, 150f);
+        [Tooltip("Profondeur des lacs en mètres.")]
+        public float lakeDepth = 10f;
+        [Tooltip("Altitude minimale du centre d'un lac, en fraction de la hauteur du monde (0.145 = environ 74 m pour 512 m, soit ~13 m au-dessus de la mer).")]
+        [Range(0f, 0.6f)] public float lakeMinAltitude = 0.145f;
+
         [Header("Climat et rareté")]
         public float temperatureScale = 4500f;
         public float humidityScale = 3600f;

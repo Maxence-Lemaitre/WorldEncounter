@@ -415,6 +415,7 @@ MonoBehaviour:
   settings: {fileID: 11400000, guid: eb3256c8df6ff8544b31300a700d4049, type: 2}
   target: {fileID: 1346716644}
   generateOnStart: 1
+  randomSeedEachPlay: 1
 --- !u!4 &847106848
 Transform:
   m_ObjectHideFlags: 0
@@ -515,6 +516,54 @@ Transform:
   - {fileID: 47044758}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1492288454
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1492288456}
+  - component: {fileID: 1492288455}
+  m_Layer: 0
+  m_Name: Water
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1492288455
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1492288454}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39a5eb01a6630984bb7dd1f13c904d2c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EasyTerrain.Water.ProceduralWaterSurface
+  streamer: {fileID: 847106847}
+  waterMaterial: {fileID: 2100000, guid: bb6ad06f73218c54a8cd29f1cf5398b4, type: 2}
+  halfSize: 0
+  heightOffset: 0
+--- !u!4 &1492288456
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1492288454}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -522,3 +571,4 @@ SceneRoots:
   - {fileID: 76278860}
   - {fileID: 847106848}
   - {fileID: 1346716644}
+  - {fileID: 1492288456}

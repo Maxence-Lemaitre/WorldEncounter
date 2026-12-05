@@ -17,7 +17,15 @@ namespace EasyTerrain.Procedural
         public ulong PaletteKey;                   // identifiant compact de la palette (cache de tableaux de couches)
         public readonly float[] LayerTotals;       // présence de chaque couche dans le chunk
         public readonly bool[] Used;
-        public readonly float[] Temp, Hum, Rar;    // climat par échantillon de hauteur (z * N + x)
+        public readonly float[] Temp, Hum, Rar, Island;    // climat par échantillon de hauteur (z * N + x)
+        public readonly float[] Water;
+        public readonly Color32[] WaterFlow;               // courant par échantillon : r,g = direction (0.5 = nul), b = vitesse
+        public Color32[] WaterColors = new Color32[64];     // couleurs de sommets du maillage d'eau                     // niveau d'eau douce en mètres par échantillon, ou -1
+        public Vector3[] WaterVertices = new Vector3[64];  // maillage d'eau (rivières, lacs) : seulement les cases mouillées, positions locales au chunk
+        public int[] WaterIndices = new int[192];          // tableaux réutilisés : seuls les WaterVertexCount / WaterIndexCount premiers éléments sont valides
+        public int WaterVertexCount, WaterIndexCount;
+        public readonly int[] WaterRemap;                  // indice de sommet d'eau par échantillon de hauteur, ou -1
+        public bool HasWater;
         public readonly List<TreeInstance> Trees = new List<TreeInstance>(256);
         public TreeInstance[] TreeArray = Array.Empty<TreeInstance>();   // copie prête pour Unity, créée hors du thread principal
         public readonly int[][,] Details;          // un tableau [z, x] par prototype d'herbe
@@ -35,7 +43,10 @@ namespace EasyTerrain.Procedural
                 for (int i = 0; i < Palette.Length; i++) Palette[i] = i;     // palette identité : toutes les couches, dans l'ordre
             LayerTotals = new float[layers];
             Used = new bool[layers];
-            Temp = new float[n * n]; Hum = new float[n * n]; Rar = new float[n * n];
+            Temp = new float[n * n]; Hum = new float[n * n]; Rar = new float[n * n]; Island = new float[n * n];
+            Water = new float[n * n];
+            WaterRemap = new int[n * n];
+            WaterFlow = new Color32[n * n];
             Details = new int[m.DetailPrototypes.Length][,];
             for (int i = 0; i < Details.Length; i++) Details[i] = new int[d, d];
         }
@@ -143,6 +154,7 @@ namespace EasyTerrain.Procedural
         {
             Scratch sc = GetScratch();
             BuildHeights(r, coord, sc, ct);
+            BuildWaterMesh(r);
             BuildSplat(r, coord, sc, ct);
             if (_m.UsePalette) PackPalette(r, ct);
 
@@ -169,9 +181,71 @@ namespace EasyTerrain.Procedural
                     _m.SampleColumn(ox + x * cell, wz, sc.Weights, out ColumnSample col);
                     int i = z * n + x;
                     r.Heights[z, x] = col.Height01;
-                    r.Temp[i] = col.Temperature; r.Hum[i] = col.Humidity; r.Rar[i] = col.Rarity;
+                    r.Temp[i] = col.Temperature; r.Hum[i] = col.Humidity; r.Rar[i] = col.Rarity; r.Island[i] = col.Island;
+                    // Eau seulement là où le sol est submergé : pas de rideau d'eau sur les berges.
+                    bool wet = col.Water01 >= 0f && col.Water01 - col.Height01 > 0.0003f;
+                    r.Water[i] = wet ? col.Water01 * _m.WorldHeight : -1f;
+                    r.WaterFlow[i] = wet && col.FlowSpeed > 0f
+                        ? new Color32((byte)((col.FlowX * 0.5f + 0.5f) * 255f), (byte)((col.FlowZ * 0.5f + 0.5f) * 255f), (byte)(col.FlowSpeed * 255f), 255)
+                        : new Color32(128, 128, 0, 255);
                 }
             }
+        }
+
+        /// <summary>Maillage plat de l'eau douce : une case est gardée si un de ses coins est dans l'eau. Les coins secs sont enfouis sous le sol.</summary>
+        private void BuildWaterMesh(ChunkBuildResult r)
+        {
+            int n = _m.HeightRes;
+            float cell = _m.ChunkSize / (n - 1);
+            r.HasWater = false;
+            for (int i = 0; i < r.Water.Length; i++) if (r.Water[i] >= 0f) { r.HasWater = true; break; }
+            if (!r.HasWater) { r.WaterVertexCount = 0; r.WaterIndexCount = 0; return; }
+
+            int[] remap = r.WaterRemap;
+            for (int i = 0; i < remap.Length; i++) remap[i] = -1;
+            int vc = 0, ic = 0;
+            for (int z = 0; z < n - 1; z++)
+                for (int x = 0; x < n - 1; x++)
+                {
+                    int i00 = z * n + x, i10 = i00 + 1, i01 = i00 + n, i11 = i01 + 1;
+                    if (r.Water[i00] < 0f && r.Water[i10] < 0f && r.Water[i01] < 0f && r.Water[i11] < 0f) continue;
+                    if (ic + 6 > r.WaterIndices.Length) Array.Resize(ref r.WaterIndices, r.WaterIndices.Length * 2);
+                    int a0 = Vertex(r, i00, x, z, cell, n, ref vc), a1 = Vertex(r, i10, x + 1, z, cell, n, ref vc);
+                    int a2 = Vertex(r, i01, x, z + 1, cell, n, ref vc), a3 = Vertex(r, i11, x + 1, z + 1, cell, n, ref vc);
+                    r.WaterIndices[ic++] = a0; r.WaterIndices[ic++] = a2; r.WaterIndices[ic++] = a3;
+                    r.WaterIndices[ic++] = a0; r.WaterIndices[ic++] = a3; r.WaterIndices[ic++] = a1;
+                }
+            r.WaterVertexCount = vc; r.WaterIndexCount = ic;
+        }
+
+        /// <summary>Sommet d'eau d'un échantillon (créé à la demande). Un coin sec est enfoui 1 m sous le sol.</summary>
+        private int Vertex(ChunkBuildResult r, int idx, int x, int z, float cell, int n, ref int count)
+        {
+            int v = r.WaterRemap[idx];
+            if (v >= 0) return v;
+            if (count == r.WaterVertices.Length) { Array.Resize(ref r.WaterVertices, count * 2); }
+            if (count >= r.WaterColors.Length) Array.Resize(ref r.WaterColors, r.WaterVertices.Length);
+            float w = r.Water[idx];
+            float y = w;
+            if (w < 0f)
+            {
+                // Coin sec : le plan d'eau se prolonge à plat sous la berge (la rive est alors l'intersection lisse avec le sol,
+                // pas le contour de la grille). Sans voisin mouillé, il est enfoui.
+                float sum = 0f; int cnt = 0;
+                for (int dz = -1; dz <= 1; dz++)
+                    for (int dx = -1; dx <= 1; dx++)
+                    {
+                        int nx = x + dx, nz = z + dz;
+                        if (nx < 0 || nz < 0 || nx >= n || nz >= n) continue;
+                        float nw = r.Water[nz * n + nx];
+                        if (nw >= 0f) { sum += nw; cnt++; }
+                    }
+                y = cnt > 0 ? sum / cnt : r.Heights[z, x] * _m.WorldHeight - 1f;
+            }
+            r.WaterVertices[count] = new Vector3(x * cell, y, z * cell);
+            r.WaterColors[count] = w >= 0f ? r.WaterFlow[idx] : new Color32(128, 128, 0, 255);
+            r.WaterRemap[idx] = count;
+            return count++;
         }
 
         private static float SlopeDegrees(float[,] h, int x, int z, int n, float worldHeight, float cell)
@@ -203,7 +277,7 @@ namespace EasyTerrain.Procedural
                 {
                     int hx = Mathf.RoundToInt(ax * (n - 1) / (float)(a - 1));
                     int idx = hz * n + hx;
-                    _m.EvaluateBiomeWeights(r.Temp[idx], r.Hum[idx], r.Rar[idx], weights);
+                    _m.EvaluateBiomeWeights(r.Temp[idx], r.Hum[idx], r.Rar[idx], weights, r.Island[idx]);
 
                     float heightM = r.Heights[hz, hx] * _m.WorldHeight;
                     float slope = SlopeDegrees(r.Heights, hx, hz, n, _m.WorldHeight, cell);
@@ -346,7 +420,7 @@ namespace EasyTerrain.Procedural
                     if (SlopeDegrees(r.Heights, hx, hz, n, _m.WorldHeight, cell) > rule.MaxSlope) continue;
 
                     int idx = hz * n + hx;
-                    _m.EvaluateBiomeWeights(r.Temp[idx], r.Hum[idx], r.Rar[idx], sc.Weights);
+                    _m.EvaluateBiomeWeights(r.Temp[idx], r.Hum[idx], r.Rar[idx], sc.Weights, r.Island[idx]);
                     if (rng.Next01() > sc.Weights[rule.Biome]) continue;
 
                     if (rule.OnlyLayer >= 0)
@@ -407,7 +481,7 @@ namespace EasyTerrain.Procedural
                     if (h01 <= seaMin) continue;
 
                     int idx = hz * n + hx;
-                    _m.EvaluateBiomeWeights(r.Temp[idx], r.Hum[idx], r.Rar[idx], sc.Weights);
+                    _m.EvaluateBiomeWeights(r.Temp[idx], r.Hum[idx], r.Rar[idx], sc.Weights, r.Island[idx]);
                     float heightM = h01 * _m.WorldHeight;
                     float slope = SlopeDegrees(r.Heights, hx, hz, n, _m.WorldHeight, cell);
                     int ax = Mathf.Min(a - 1, Mathf.RoundToInt(u * (a - 1)));

@@ -21,4 +21,5 @@ MonoBehaviour:
   amplitude: 0.45
   ridgedMix: 0.25
   reliefStyle: 2
+  isIslandBiome: 0
   profile: {fileID: 11400000, guid: e6d9be3008ba8364da258e49ed631541, type: 2}

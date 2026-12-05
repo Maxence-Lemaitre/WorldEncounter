@@ -40,6 +40,22 @@ MonoBehaviour:
   microAmplitude: 0.0012
   warpScale: 700
   warpStrength: 120
+  islandScale: 700
+  islandCoverage: 0.65
+  islandHeight: 0.085
+  cliffRatio: 0.5
+  riverNodeSpacing: 220
+  riverMeander: 0.55
+  riverScale: 1600
+  riverWidth: 9
+  riverDepth: 4
+  riverValley: 140
+  riverDensity: 1
+  lakeCellSize: 1400
+  lakeChance: 0.6
+  lakeRadius: {x: 60, y: 150}
+  lakeDepth: 10
+  lakeMinAltitude: 0.145
   temperatureScale: 3200
   humidityScale: 2800
   rarityScale: 2600
@@ -55,13 +71,14 @@ MonoBehaviour:
   biomes:
   - {fileID: 11400000, guid: 1721ddfb6c89aa94e8e73a7a2b4eca51, type: 2}
   - {fileID: 11400000, guid: f7e9b433c4270a14281af561a32591c4, type: 2}
-  generateTrees: 0
+  - {fileID: 11400000, guid: 4534f915083d1d1478bd1a020dd2c6f9, type: 2}
+  generateTrees: 1
   generateDetails: 1
   maxTreesPerChunk: 2000
   maxFoliagePerChunk: 2500
   vegetationRadiusChunks: 0
   terrainMaterial: {fileID: 2100000, guid: 01383db6040318d4dbad06afc899b998, type: 2}
-  maxLayersPerChunk: 4
+  maxLayersPerChunk: 6
   heightmapPixelError: 4
   farPixelError: 24
   qualityNearChunks: 1

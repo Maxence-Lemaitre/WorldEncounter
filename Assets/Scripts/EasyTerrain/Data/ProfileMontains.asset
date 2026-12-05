@@ -74,6 +74,200 @@ MonoBehaviour:
     breakupNoiseScale: 14
     breakupAmount: 0.5
     breakupSharpness: 0.5
-  trees: []
-  foliage: []
-  details: []
+  trees:
+  - label: Pin 1
+    prefab: {fileID: 6200432190485688200, guid: 8a37f2b837e3f834b933054b609703c1, type: 3}
+    treesPerHectare: 5
+    minSpacing: 5
+    heightRange: {x: 64, y: 215}
+    maxSlope: 28
+    onlyOnLayer: {fileID: 0}
+    minLayerWeight: 0.5
+    scaleRange: {x: 1.5, y: 2.4}
+    colorVariation: 0.15
+    clumping: 0.65
+    clumpScale: 70
+  - label: Pin 2
+    prefab: {fileID: 1565394932201494011, guid: ed0d3693037089e499ffad3da474182e, type: 3}
+    treesPerHectare: 5
+    minSpacing: 5
+    heightRange: {x: 64, y: 215}
+    maxSlope: 28
+    onlyOnLayer: {fileID: 0}
+    minLayerWeight: 0.5
+    scaleRange: {x: 1.5, y: 2.4}
+    colorVariation: 0.15
+    clumping: 0.65
+    clumpScale: 70
+  - label: Pin 3
+    prefab: {fileID: 4615905781713217983, guid: c3f58382c40a57d4cb752ab2745a2f67, type: 3}
+    treesPerHectare: 5
+    minSpacing: 5
+    heightRange: {x: 64, y: 215}
+    maxSlope: 28
+    onlyOnLayer: {fileID: 0}
+    minLayerWeight: 0.5
+    scaleRange: {x: 1.5, y: 2.4}
+    colorVariation: 0.15
+    clumping: 0.65
+    clumpScale: 70
+  - label: Pin 4
+    prefab: {fileID: 2212548330422564899, guid: b806af42f882e7544aaf5ef2d10724eb, type: 3}
+    treesPerHectare: 5
+    minSpacing: 5
+    heightRange: {x: 64, y: 215}
+    maxSlope: 28
+    onlyOnLayer: {fileID: 0}
+    minLayerWeight: 0.5
+    scaleRange: {x: 1.5, y: 2.4}
+    colorVariation: 0.15
+    clumping: 0.65
+    clumpScale: 70
+  - label: Pin 5
+    prefab: {fileID: 6597262943773000450, guid: 1dc4379f7d6d02443baec8f02a8ac76b, type: 3}
+    treesPerHectare: 5
+    minSpacing: 5
+    heightRange: {x: 64, y: 215}
+    maxSlope: 28
+    onlyOnLayer: {fileID: 0}
+    minLayerWeight: 0.5
+    scaleRange: {x: 1.5, y: 2.4}
+    colorVariation: 0.15
+    clumping: 0.65
+    clumpScale: 70
+  - label: "Pin enneig\xE9 1"
+    prefab: {fileID: 8053062946753305567, guid: 6423045ae2f715c44912cb26b176f1c4, type: 3}
+    treesPerHectare: 2
+    minSpacing: 7
+    heightRange: {x: 200, y: 330}
+    maxSlope: 28
+    onlyOnLayer: {fileID: 0}
+    minLayerWeight: 0.5
+    scaleRange: {x: 1.5, y: 2.4}
+    colorVariation: 0.15
+    clumping: 0.65
+    clumpScale: 80
+  - label: "Pin enneig\xE9 2"
+    prefab: {fileID: 691487212532005405, guid: 3fa4dc5b4d195a14aae54739511cacb6, type: 3}
+    treesPerHectare: 2
+    minSpacing: 7
+    heightRange: {x: 200, y: 330}
+    maxSlope: 28
+    onlyOnLayer: {fileID: 0}
+    minLayerWeight: 0.5
+    scaleRange: {x: 1.5, y: 2.4}
+    colorVariation: 0.15
+    clumping: 0.65
+    clumpScale: 80
+  - label: "Pin enneig\xE9 3"
+    prefab: {fileID: 3779311845410338968, guid: 6a0cfc9baaaa26e418d7341a4005310a, type: 3}
+    treesPerHectare: 2
+    minSpacing: 7
+    heightRange: {x: 200, y: 330}
+    maxSlope: 28
+    onlyOnLayer: {fileID: 0}
+    minLayerWeight: 0.5
+    scaleRange: {x: 1.5, y: 2.4}
+    colorVariation: 0.15
+    clumping: 0.65
+    clumpScale: 80
+  - label: Arbre mort 1
+    prefab: {fileID: 5399043493167591051, guid: 093ff740257fe80419d627ef375ff634, type: 3}
+    treesPerHectare: 0.8
+    minSpacing: 10
+    heightRange: {x: 64, y: 330}
+    maxSlope: 30
+    onlyOnLayer: {fileID: 0}
+    minLayerWeight: 0.5
+    scaleRange: {x: 1.2, y: 1.9}
+    colorVariation: 0.15
+    clumping: 0.3
+    clumpScale: 100
+  - label: Arbre mort 2
+    prefab: {fileID: 2110073734539690884, guid: af69e107f37b3bf4d90cf89eb03b3fe7, type: 3}
+    treesPerHectare: 0.8
+    minSpacing: 10
+    heightRange: {x: 64, y: 330}
+    maxSlope: 30
+    onlyOnLayer: {fileID: 0}
+    minLayerWeight: 0.5
+    scaleRange: {x: 1.2, y: 1.9}
+    colorVariation: 0.15
+    clumping: 0.3
+    clumpScale: 100
+  foliage:
+  - label: "Foug\xE8re"
+    prefab: {fileID: 8489048220378209365, guid: aae97d8180b76a8408ea7beb7b2cc4c3, type: 3}
+    treesPerHectare: 10
+    minSpacing: 2
+    heightRange: {x: 64, y: 230}
+    maxSlope: 32
+    onlyOnLayer: {fileID: 8574412962073106934, guid: 74a817a74b62c1a479b387647c24450e, type: 2}
+    minLayerWeight: 0.45
+    scaleRange: {x: 1.2, y: 2}
+    colorVariation: 0.15
+    clumping: 0.8
+    clumpScale: 25
+  - label: Champignon
+    prefab: {fileID: 4842452869839493737, guid: 22f4f5994b003a54a8a7c46a15c54882, type: 3}
+    treesPerHectare: 1.5
+    minSpacing: 4
+    heightRange: {x: 64, y: 230}
+    maxSlope: 32
+    onlyOnLayer: {fileID: 8574412962073106934, guid: 74a817a74b62c1a479b387647c24450e, type: 2}
+    minLayerWeight: 0.45
+    scaleRange: {x: 1.5, y: 2.5}
+    colorVariation: 0.15
+    clumping: 0.9
+    clumpScale: 15
+  - label: Rocher 1
+    prefab: {fileID: 2152741372999343790, guid: 9907c1ff12af63f45aa46c3d27465104, type: 3}
+    treesPerHectare: 7
+    minSpacing: 6
+    heightRange: {x: 64, y: 600}
+    maxSlope: 75
+    onlyOnLayer: {fileID: 0}
+    minLayerWeight: 0.5
+    scaleRange: {x: 1, y: 3}
+    colorVariation: 0.15
+    clumping: 0.5
+    clumpScale: 60
+  - label: Rocher 2
+    prefab: {fileID: 2141351200580086075, guid: ee911900b7ecdc54d848182742bd5c48, type: 3}
+    treesPerHectare: 7
+    minSpacing: 6
+    heightRange: {x: 64, y: 600}
+    maxSlope: 75
+    onlyOnLayer: {fileID: 0}
+    minLayerWeight: 0.5
+    scaleRange: {x: 1, y: 3}
+    colorVariation: 0.15
+    clumping: 0.5
+    clumpScale: 60
+  - label: Rocher 3
+    prefab: {fileID: 8336330140200941177, guid: cfd5fa1b5e81a7948be430084c590f74, type: 3}
+    treesPerHectare: 7
+    minSpacing: 6
+    heightRange: {x: 64, y: 600}
+    maxSlope: 75
+    onlyOnLayer: {fileID: 0}
+    minLayerWeight: 0.5
+    scaleRange: {x: 1, y: 3}
+    colorVariation: 0.15
+    clumping: 0.5
+    clumpScale: 60
+  details:
+  - label: Herbe folle courte
+    useMesh: 1
+    prefab: {fileID: 4319443033525955838, guid: a9536883745bce04e8ade848d97a021b, type: 3}
+    texture: {fileID: 0}
+    density: 4
+    widthRange: {x: 0.9, y: 1.4}
+    heightRange: {x: 0.9, y: 1.4}
+    healthyColor: {r: 1, g: 1, b: 1, a: 1}
+    dryColor: {r: 0.85, g: 0.8, b: 0.65, a: 1}
+    altitudeRange: {x: 0, y: 1000}
+    maxSlope: 30
+    onlyOnLayer: {fileID: 8574412962073106934, guid: 74a817a74b62c1a479b387647c24450e, type: 2}
+    clumping: 0.7
+    clumpScale: 16

@@ -30,6 +30,9 @@ namespace EasyTerrain.Procedural
     [DefaultExecutionOrder(-50)]
     public sealed class ProceduralTerrainStreamer : MonoBehaviour
     {
+        [Tooltip("Matériau de l'eau douce (rivières et lacs), shader EasyTerrain/ProceduralWater. Vide = pas d'eau douce visible.")]
+        [SerializeField] private Material freshWaterMaterial;
+
         #region Types internes
         private enum ChunkState { Building, Built, Applying, Active }
 
@@ -44,6 +47,8 @@ namespace EasyTerrain.Procedural
             public bool ColliderOn, ShadowsOn = true;
             public UnityEngine.Rendering.ShadowCastingMode ShadowMode;   // mode d'ombre d'origine du terrain
             public float PixelError = -1f;
+            public GameObject WaterGo;                              // eau douce du chunk (enfant du terrain)
+            public Mesh WaterMesh;
         }
 
         private sealed class ChunkEntry
@@ -79,11 +84,19 @@ namespace EasyTerrain.Procedural
         [Tooltip("Le joueur ou la caméra. Vide = Camera.main.")]
         [SerializeField] private Transform target;
         [SerializeField] private bool generateOnStart = true;
+
+        public ProceduralWorldSettings Settings => settings;
+        public Transform Target => target;
+        [Tooltip("Coché : une graine différente à chaque lancement (le monde change à chaque Play). Décoché : la graine du ProceduralWorldSettings.")]
+        [SerializeField] private bool randomSeedEachPlay = true;
         #endregion
 
         #region État
         private const int MaxColliderBakesPerFrame = 1;       // un collider activé = un calcul de physique : un seul par image
         private const float UpgradePenalty = 10000f;          // les nouveaux chunks passent avant les ajouts de végétation
+
+        /// <summary>Graine réellement utilisée par le monde en cours.</summary>
+        public int CurrentSeed { get; private set; }
 
         private WorldModel _model;
         private ChunkBuilder _builder;
@@ -179,7 +192,10 @@ namespace EasyTerrain.Procedural
             if (target == null && Camera.main != null) target = Camera.main.transform;
             if (target == null) Debug.LogWarning("[EasyTerrain.Procedural] Pas de cible : le monde se charge autour de ce GameObject.", this);
 
-            _model = new WorldModel(settings);
+            int seed = randomSeedEachPlay ? new System.Random(System.Environment.TickCount ^ System.Guid.NewGuid().GetHashCode()).Next(1, int.MaxValue) : settings.seed;
+            _model = new WorldModel(settings, seed);
+            CurrentSeed = seed;
+            Debug.Log("[EasyTerrain.Procedural] Graine du monde : " + seed, this);
             _builder = new ChunkBuilder(_model);
             _cts = new CancellationTokenSource();
             _finished = new ConcurrentQueue<JobResult>();
@@ -202,8 +218,9 @@ namespace EasyTerrain.Procedural
             if (!_initialized) return;
             _initialized = false;
 
-            _cts.Cancel();                      // les calculs en cours s'arrêtent à la prochaine ligne
-            _cts.Dispose();
+            _cts?.Cancel();                     // les calculs en cours s'arrêtent à la prochaine ligne
+            _cts?.Dispose();
+            _cts = null;
             foreach (ChunkEntry e in _entries.Values)
                 if (e.View != null) DestroyView(e.View);
             while (_freeViews.Count > 0) DestroyView(_freeViews.Pop());
@@ -215,6 +232,7 @@ namespace EasyTerrain.Procedural
 
         private static void DestroyView(TerrainChunkView v)
         {
+            if (v.WaterMesh != null) Destroy(v.WaterMesh);
             if (v.Go != null) Destroy(v.Go);
             if (v.Data != null) Destroy(v.Data);
         }
@@ -416,6 +434,7 @@ namespace EasyTerrain.Procedural
                     e.View.Go.name = "Chunk " + e.Coord.x + "_" + e.Coord.y;
                     e.View.Go.transform.position = new Vector3(e.Coord.x * settings.chunkSize, 0f, e.Coord.y * settings.chunkSize);
                     e.View.Data.SetHeights(0, 0, r.Heights);
+                    ApplyWater(e.View, r);
                     e.Stage = 1;
                     return false;
 
@@ -565,6 +584,36 @@ namespace EasyTerrain.Procedural
                 ShadowMode = t.shadowCastingMode,
                 ShadowsOn = t.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.Off
             };
+        }
+
+        /// <summary>Pose (ou masque) le maillage d'eau douce du chunk : rivières et lacs.</summary>
+        private void ApplyWater(TerrainChunkView v, ChunkBuildResult r)
+        {
+            if (freshWaterMaterial == null || !r.HasWater)
+            {
+                if (v.WaterGo != null) v.WaterGo.SetActive(false);
+                return;
+            }
+            if (v.WaterGo == null)
+            {
+                v.WaterGo = new GameObject("Water");
+                v.WaterGo.transform.SetParent(v.Go.transform, false);
+                v.WaterMesh = new Mesh { name = "ChunkWater", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+                v.WaterMesh.MarkDynamic();
+                v.WaterGo.AddComponent<MeshFilter>().sharedMesh = v.WaterMesh;
+                var mr = v.WaterGo.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = freshWaterMaterial;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                mr.receiveShadows = false;
+            }
+            Mesh m = v.WaterMesh;
+            m.Clear();
+            m.SetVertices(r.WaterVertices, 0, r.WaterVertexCount);
+            m.SetColors(r.WaterColors, 0, r.WaterVertexCount);
+            m.SetIndices(r.WaterIndices, 0, r.WaterIndexCount, MeshTopology.Triangles, 0, false);
+            float cs = _model.ChunkSize, wh = _model.WorldHeight;
+            m.bounds = new Bounds(new Vector3(cs * 0.5f, wh * 0.5f, cs * 0.5f), new Vector3(cs, wh, cs));
+            v.WaterGo.SetActive(true);
         }
 
         /// <summary>Relie un chunk et ses 4 voisins visibles (LOD et normales sans couture).</summary>
