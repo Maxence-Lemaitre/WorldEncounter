@@ -26,7 +26,7 @@ RenderSettings:
   m_AmbientIntensity: 1
   m_AmbientMode: 0
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
-  m_SkyboxMaterial: {fileID: 10304, guid: 0000000000000000f000000000000000, type: 0}
+  m_SkyboxMaterial: {fileID: 2100000, guid: 113623656ede27643ba9bd28503f4889, type: 2}
   m_HaloStrength: 0.5
   m_FlareStrength: 1
   m_FlareFadeSpeed: 3
@@ -235,7 +235,7 @@ MonoBehaviour:
     m_Bits: 1
   m_VolumeTrigger: {fileID: 0}
   m_VolumeFrameworkUpdateModeOption: 2
-  m_RenderPostProcessing: 0
+  m_RenderPostProcessing: 1
   m_Antialiasing: 0
   m_AntialiasingQuality: 2
   m_StopNaN: 0
@@ -517,6 +517,132 @@ Transform:
   - {fileID: 47044758}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1449310186
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1449310189}
+  - component: {fileID: 1449310188}
+  - component: {fileID: 1449310187}
+  m_Layer: 0
+  m_Name: DayNightCycle
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1449310187
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1449310186}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 172515602e62fb746b5d573b38a5fe58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.Volume
+  m_IsGlobal: 1
+  priority: 10
+  blendDistance: 0
+  weight: 1
+  sharedProfile: {fileID: 11400000, guid: 5caac582975588a4ba2b745da917fb4c, type: 2}
+--- !u!114 &1449310188
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1449310186}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 470b46cb8e1073343b8dafee3629c083, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EasyTerrain.Sky.DayNightCycle
+  skyMaterial: {fileID: 2100000, guid: 113623656ede27643ba9bd28503f4889, type: 2}
+  sun: {fileID: 76278859}
+  postProcessVolume: {fileID: 1449310187}
+  startState: 0
+  fadeDuration: 8
+  skyRotation: 0
+  day:
+    lightColor: {r: 1, g: 0.957, b: 0.84, a: 1}
+    lightIntensity: 1.1
+    sourceAzimuth: -145
+    sourceElevation: 32
+    ambientSky: {r: 0.45, g: 0.55, b: 0.7, a: 1}
+    ambientEquator: {r: 0.45, g: 0.47, b: 0.45, a: 1}
+    ambientGround: {r: 0.22, g: 0.2, b: 0.17, a: 1}
+    fogColor: {r: 0.72, g: 0.72, b: 0.68, a: 1}
+    postExposure: 0
+    saturation: 8
+    contrast: 8
+    colorFilter: {r: 1, g: 1, b: 1, a: 1}
+    temperature: 0
+    bloomIntensity: 0.35
+    bloomTint: {r: 1, g: 1, b: 1, a: 1}
+    vignetteIntensity: 0.18
+  twilight:
+    lightColor: {r: 1, g: 0.52, b: 0.28, a: 1}
+    lightIntensity: 0.55
+    sourceAzimuth: -145
+    sourceElevation: 10
+    ambientSky: {r: 0.3, g: 0.26, b: 0.38, a: 1}
+    ambientEquator: {r: 0.34, g: 0.24, b: 0.22, a: 1}
+    ambientGround: {r: 0.12, g: 0.09, b: 0.09, a: 1}
+    fogColor: {r: 0.52, g: 0.34, b: 0.3, a: 1}
+    postExposure: -0.2
+    saturation: 12
+    contrast: 12
+    colorFilter: {r: 1, g: 0.9, b: 0.85, a: 1}
+    temperature: 18
+    bloomIntensity: 0.6
+    bloomTint: {r: 1, g: 0.75, b: 0.55, a: 1}
+    vignetteIntensity: 0.28
+  night:
+    lightColor: {r: 0.45, g: 0.55, b: 0.95, a: 1}
+    lightIntensity: 0.18
+    sourceAzimuth: -143
+    sourceElevation: 35
+    ambientSky: {r: 0.05, g: 0.07, b: 0.16, a: 1}
+    ambientEquator: {r: 0.04, g: 0.05, b: 0.1, a: 1}
+    ambientGround: {r: 0.02, g: 0.02, b: 0.04, a: 1}
+    fogColor: {r: 0.04, g: 0.04, b: 0.09, a: 1}
+    postExposure: 0.15
+    saturation: -15
+    contrast: 18
+    colorFilter: {r: 0.8, g: 0.88, b: 1, a: 1}
+    temperature: -22
+    bloomIntensity: 0.9
+    bloomTint: {r: 0.6, g: 0.7, b: 1, a: 1}
+    vignetteIntensity: 0.38
+  dayExposure: 1
+  nightExposure: 1.2
+  autoCycle: 0
+  holdDuration: 120
+  debugKeyEnabled: 1
+  debugToggleKey: 28
+  showDebugLabel: 1
+--- !u!4 &1449310189
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1449310186}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1492288454
 GameObject:
   m_ObjectHideFlags: 0
@@ -573,3 +699,4 @@ SceneRoots:
   - {fileID: 847106848}
   - {fileID: 1346716644}
   - {fileID: 1492288456}
+  - {fileID: 1449310189}
