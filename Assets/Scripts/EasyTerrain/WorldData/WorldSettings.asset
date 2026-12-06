@@ -37,7 +37,7 @@ MonoBehaviour:
   peakScale: 420
   mountainHeight: 0.44
   microScale: 40
-  microAmplitude: 0.0012
+  microAmplitude: 0.0008
   warpScale: 700
   warpStrength: 120
   islandScale: 700

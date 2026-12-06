@@ -186,11 +186,20 @@ namespace EasyTerrain.Sky
             if (_skyInstance != null) Destroy(_skyInstance);
         }
 
+#if !UNITY_EDITOR
+        private float _lastAppliedBlend = -1f;
+#endif
+
         private void Update()
         {
             HandleInput();
             Advance(Time.unscaledDeltaTime);
-            Apply();
+#if UNITY_EDITOR
+            Apply();   // éditeur : les réglages se retouchent en direct dans l'Inspector
+#else
+            // Build : rien à recalculer quand le ciel est stable (économise la lumière, la brume, le ciel et le post-process).
+            if (!Mathf.Approximately(_blend, _lastAppliedBlend)) { Apply(); _lastAppliedBlend = _blend; }
+#endif
         }
         #endregion
 

@@ -136,6 +136,31 @@ namespace EasyTerrain.Procedural
         public bool IsChunkActive(Vector2Int coord) => _entries.TryGetValue(coord, out ChunkEntry e) && e.State == ChunkState.Active;
 
         /// <summary>Vrai quand tous les chunks dans "radiusChunks" autour de la position sont prêts (attendre avant de lâcher le joueur).</summary>
+        /// <summary>
+        /// Cherche en spirale, autour de "from", un point sur terre ferme (au moins "minAboveSea" m au-dessus de la mer, hors eau
+        /// douce). Le calcul ne génère aucun chunk. Faux si rien n'est trouvé dans "maxRadius" mètres.
+        /// </summary>
+        public bool TryFindDryLand(Vector3 from, float minAboveSea, float maxRadius, out Vector3 position)
+        {
+            position = from;
+            if (_model == null) return false;
+            const float step = 40f;
+            if (_model.IsDryLand(from.x, from.z, minAboveSea)) return true;
+            for (float r = step; r <= maxRadius; r += step)
+            {
+                int samples = Mathf.Max(8, Mathf.CeilToInt(2f * Mathf.PI * r / step));
+                for (int i = 0; i < samples; i++)
+                {
+                    float a = i * Mathf.PI * 2f / samples;
+                    double x = from.x + Mathf.Cos(a) * r, z = from.z + Mathf.Sin(a) * r;
+                    if (!_model.IsDryLand(x, z, minAboveSea)) continue;
+                    position = new Vector3((float)x, from.y, (float)z);
+                    return true;
+                }
+            }
+            return false;
+        }
+
         public bool IsAreaReady(Vector3 worldPosition, int radiusChunks = 1)
         {
             if (!_initialized) return false;

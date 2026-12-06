@@ -37,7 +37,7 @@ namespace EasyTerrain.Procedural
     {
         #region Données
         private const int MaxUpstream = 24;     // niveaux d'amont pris en compte pour le débit
-        private const int Pieces = 10;          // segments par tronçon (tracé polyligne)
+        private const int Pieces = 14;         // segments par tronçon (tracé polyligne)
         private const int NodeCacheLimit = 400000;
 
         private sealed class Node
@@ -55,24 +55,24 @@ namespace EasyTerrain.Procedural
 
             public bool PrepReady;
             public bool IsRiver, IsPond;
-            public float[] Px, Pz, Lev, Fx, Fz, Spd;    // tracé (Pieces + 1 points) et courant par segment
-            public float Half, Depth, Valley, MinX, MaxX, MinZ, MaxZ;
+            public float[] Px, Pz, Lev, Wd, Fx, Fz, Spd; // tracé (Pieces + 1 points), demi-largeur par point, courant par segment
+            public float Half, Valley, MinX, MaxX, MinZ, MaxZ;
             public float PondRadius, PondLevel;
         }
 
         private readonly WorldModel _m;
         private readonly float _spacing, _sea, _worldHeight;
         private readonly float _maxHalf, _baseHalf, _depth01, _valley, _meander;
-        private readonly int _minAcc, _pondAcc, _seed;
+        private readonly int _minAcc, _seed;
         private readonly ConcurrentDictionary<long, Node> _nodes = new ConcurrentDictionary<long, Node>();
 
         private static readonly int[] Di = { -1, 0, 1, -1, 1, -1, 0, 1 };
         private static readonly int[] Dj = { -1, -1, -1, 0, 0, 1, 1, 1 };
 
-        // Nœuds de la fenêtre 5x5 autour de la case courante, gardés par thread : les points voisins la réutilisent.
+        // Nœuds de la fenêtre 7x7 autour de la case courante, gardés par thread : les points voisins la réutilisent.
         private sealed class WindowCache
         {
-            public readonly List<Node> Nodes = new List<Node>(32);
+            public readonly List<Node> Nodes = new List<Node>(64);
             public RiverNetwork Owner;
             public int I, J;
         }
@@ -87,12 +87,11 @@ namespace EasyTerrain.Procedural
             _sea = model.SeaLevel;
             _worldHeight = model.WorldHeight;
             _baseHalf = Mathf.Max(0f, s.riverWidth);
-            _maxHalf = _baseHalf * 1.9f;
+            _maxHalf = _baseHalf * 3.2f;
             _depth01 = Mathf.Max(0f, s.riverDepth) / Mathf.Max(1f, model.WorldHeight);
             _valley = Mathf.Max(10f, s.riverValley);
             _meander = Mathf.Clamp01(s.riverMeander);
             _minAcc = Mathf.Max(2, Mathf.RoundToInt(Mathf.Lerp(24f, 5f, Mathf.Clamp01(s.riverDensity))));
-            _pondAcc = Mathf.RoundToInt(_minAcc * 1.8f);
         }
 
         public bool Enabled => _baseHalf > 0f;
@@ -180,13 +179,12 @@ namespace EasyTerrain.Procedural
                     int acc = Catchment(n);
                     if (acc >= _minAcc)
                     {
-                        float k = Mathf.Pow(acc / 80f, 0.45f);
-                        n.Half = Mathf.Clamp(_baseHalf * k, Mathf.Min(3f, _maxHalf), _maxHalf);
-                        n.Depth = _depth01 * Mathf.Clamp(Mathf.Sqrt(n.Half / Mathf.Max(0.1f, _baseHalf)), 0.6f, 1.5f);
+                        n.Half = HalfFromAcc(acc);
                         n.Valley = _valley;
                         if (n.HasFlow) { BuildPath(n); n.IsRiver = true; }
-                        else if (acc >= _pondAcc)
+                        else
                         {
+                            // Point bas : la rivière se jette dans un étang (jamais de cours d'eau qui s'arrête dans le vide).
                             n.IsPond = true;
                             n.PondRadius = Mathf.Clamp(20f + 5f * Mathf.Sqrt(acc), 25f, _spacing * 0.4f);
                             n.PondLevel = Mathf.Max(n.E - _depth01 * 0.6f, _sea + 0.0004f);
@@ -197,33 +195,138 @@ namespace EasyTerrain.Procedural
             }
         }
 
+        /// <summary>Demi-largeur de l'eau pour un bassin versant donné : croît avec le débit, sur une large plage.</summary>
+        private float HalfFromAcc(int acc)
+        {
+            float k = Mathf.Pow(acc / 40f, 0.5f);
+            return Mathf.Clamp(_baseHalf * k, Mathf.Min(3.2f, _maxHalf), _maxHalf);
+        }
+
+        private static float S01(float t)
+        {
+            t = Mathf.Clamp01(t);
+            return t * t * (3f - 2f * t);
+        }
+
+        /// <summary>Affluent principal d'un nœud (le plus gros bassin versant qui s'y jette), ou null : le nœud est une source.</summary>
+        private Node MainUpstream(Node n)
+        {
+            Node best = null; int bestAcc = _minAcc - 1;
+            for (int k = 0; k < 8; k++)
+            {
+                Node m = GetNode(n.I + Di[k], n.J + Dj[k]);
+                if (!m.Land) continue;
+                EnsureFlow(m);
+                if (!m.HasFlow || m.FlowI != n.I || m.FlowJ != n.J) continue;
+                int a = Catchment(m);
+                if (a > bestAcc) { bestAcc = a; best = m; }
+            }
+            return best;
+        }
+
+        /// <summary>
+        /// Tangente du cours d'eau en un nœud : moyenne de la direction d'arrivée (depuis l'affluent principal) et de départ.
+        /// Elle ne dépend que du nœud, donc deux tronçons voisins se raccordent sans cassure.
+        /// </summary>
+        private bool TangentOf(Node n, out float tx, out float tz)
+        {
+            tx = tz = 0f;
+            if (!n.Land) return false;
+            EnsureFlow(n);
+            if (!n.HasFlow) return false;
+            Node next = GetNode(n.FlowI, n.FlowJ);
+            float ox = next.X - n.X, oz = next.Z - n.Z;
+            float ol = Mathf.Max(1e-3f, Mathf.Sqrt(ox * ox + oz * oz));
+            ox /= ol; oz /= ol;
+            float ix = ox, iz = oz;
+            Node up = MainUpstream(n);
+            if (up != null)
+            {
+                ix = n.X - up.X; iz = n.Z - up.Z;
+                float il = Mathf.Max(1e-3f, Mathf.Sqrt(ix * ix + iz * iz));
+                ix /= il; iz /= il;
+            }
+            tx = ix + ox; tz = iz + oz;
+            float tl = Mathf.Sqrt(tx * tx + tz * tz);
+            if (tl < 1e-3f) { tx = ox; tz = oz; return true; }
+            tx /= tl; tz /= tl;
+            return true;
+        }
+
         private void BuildPath(Node n)
         {
             Node t = GetNode(n.FlowI, n.FlowJ);
-            float dx = t.X - n.X, dz = t.Z - n.Z;
-            float len = Mathf.Sqrt(dx * dx + dz * dz);
+
+            // Embouchure : si l'aval n'est pas une terre, le tracé se prolonge jusqu'au rivage (pas de rivière qui s'arrête avant la mer).
+            float ex = t.X, ez = t.Z;
+            bool mouth = !t.Land;
+            if (mouth)
+            {
+                float mx = t.X - n.X, mz = t.Z - n.Z, ml = Mathf.Max(1e-3f, Mathf.Sqrt(mx * mx + mz * mz));
+                mx /= ml; mz /= ml;
+                float maxExt = _spacing;
+                for (float s = 0f; s <= maxExt; s += 10f)
+                {
+                    float qx = t.X + mx * s, qz = t.Z + mz * s;
+                    _m.SampleTerrainOnly(qx, qz, out float qe, out float _);
+                    ex = qx; ez = qz;
+                    if (qe < _sea - 0.0015f) { ex = qx + mx * 15f; ez = qz + mz * 15f; break; }
+                }
+            }
+
+            float dx = ex - n.X, dz = ez - n.Z;
+            float len = Mathf.Max(1f, Mathf.Sqrt(dx * dx + dz * dz));
             float ux = dx / len, uz = dz / len;           // direction nœud -> aval
             float nx = -uz, nz = ux;                        // perpendiculaire
 
+            // Tangentes (Hermite) : le cours d'eau reste lisse d'un tronçon à l'autre.
+            if (!TangentOf(n, out float t0x, out float t0z)) { t0x = ux; t0z = uz; }
+            float t1x = ux, t1z = uz;
+            if (!mouth && TangentOf(t, out float a1x, out float a1z)) { t1x = a1x; t1z = a1z; }
+
+            // Largeur : de celle du nœud à celle de l'aval. Une source démarre étroite, avec un petit bassin.
+            bool head = MainUpstream(n) == null;
+            float wN = head ? Mathf.Max(n.Half * 0.5f, 3f) : n.Half;
+            float wT;
+            if (mouth) wT = n.Half * 1.35f;
+            else
+            {
+                EnsureFlow(t);
+                int ta = Catchment(t);
+                wT = ta >= _minAcc ? HalfFromAcc(ta) : n.Half;
+            }
+
             int P = Pieces;
-            n.Px = new float[P + 1]; n.Pz = new float[P + 1]; n.Lev = new float[P + 1];
+            n.Px = new float[P + 1]; n.Pz = new float[P + 1]; n.Lev = new float[P + 1]; n.Wd = new float[P + 1];
             n.Fx = new float[P]; n.Fz = new float[P]; n.Spd = new float[P];
 
-            float amp = _meander * 0.26f * len;
+            float amp = _meander * 0.34f * len;
             float sx = n.I * 3.7f + 11.3f, sz = n.J * 5.1f - 4.9f;
             float levelDrop = _depth01 * 0.6f;            // la surface est sous le terrain nu : chenal creusé
             float floor = _sea + 0.0004f;
-            float lEnd = Mathf.Max(t.E - levelDrop, floor);
+            float lEnd = mouth ? floor : Mathf.Max(t.E - levelDrop, floor);
             float level = Mathf.Max(n.E - levelDrop, floor);
 
             n.MinX = n.MinZ = float.MaxValue; n.MaxX = n.MaxZ = float.MinValue;
+            float maxW = 0f;
             for (int k = 0; k <= P; k++)
             {
                 float u = (float)k / P;
-                float off = amp * Mathf.Sin(Mathf.PI * u) *
+                float u2 = u * u, u3 = u2 * u;
+                float h00 = 2f * u3 - 3f * u2 + 1f, h10 = u3 - 2f * u2 + u, h01 = -2f * u3 + 3f * u2, h11 = u3 - u2;
+                float bx = h00 * n.X + h10 * len * t0x + h01 * ex + h11 * len * t1x;
+                float bz = h00 * n.Z + h10 * len * t0z + h01 * ez + h11 * len * t1z;
+                // Méandre : enveloppe en sin² (dérivée nulle aux extrémités, donc raccord lisse avec les tronçons voisins).
+                float sn = Mathf.Sin(Mathf.PI * u);
+                float off = amp * sn * sn *
                             (NoiseMath.Perlin(u * 1.7f + sx, sz, _seed + 21) * 1.1f + 0.35f * NoiseMath.Perlin(u * 4.3f + sx, sz + 9f, _seed + 22));
-                float px = n.X + dx * u + nx * off, pz = n.Z + dz * u + nz * off;
+                float px = bx + nx * off, pz = bz + nz * off;
                 n.Px[k] = px; n.Pz[k] = pz;
+
+                float w = Mathf.Lerp(wN, wT, S01(u)) * (1f + 0.2f * NoiseMath.Perlin(px / 160f + 3.1f, pz / 160f - 1.7f, _seed + 23));
+                if (head) w *= 1f + 1.6f * (1f - S01(u / 0.25f));
+                w = Mathf.Max(3f, w);
+                n.Wd[k] = w; maxW = Mathf.Max(maxW, w);
                 if (k == 0) n.Lev[0] = level;
                 else if (k == P) n.Lev[P] = Mathf.Min(level, lEnd);
                 else
@@ -245,7 +348,7 @@ namespace EasyTerrain.Procedural
                 float slope = (n.Lev[k] - n.Lev[k + 1]) * _worldHeight / sl;          // m de chute par m
                 n.Spd[k] = Mathf.Clamp(0.2f + slope * 9f, 0.2f, 1f);
             }
-            float pad = n.Half * 1.2f + n.Valley + 8f;
+            float pad = maxW * 2.4f + n.Valley + 48f;
             n.MinX -= pad; n.MaxX += pad; n.MinZ -= pad; n.MaxZ += pad;
         }
         #endregion
@@ -260,8 +363,8 @@ namespace EasyTerrain.Procedural
 
             List<Node> window = c.Nodes;
             window.Clear();
-            for (int j = cj - 2; j <= cj + 2; j++)
-                for (int i = ci - 2; i <= ci + 2; i++)
+            for (int j = cj - 3; j <= cj + 3; j++)
+                for (int i = ci - 3; i <= ci + 3; i++)
                 {
                     Node n = GetNode(i, j);
                     EnsurePrepared(n);
@@ -294,11 +397,12 @@ namespace EasyTerrain.Procedural
                     best = d2; found = true;
                     hit.Level = Mathf.Lerp(n.Lev[k], n.Lev[k + 1], u);
                     hit.FlowX = n.Fx[k]; hit.FlowZ = n.Fz[k]; hit.Speed = n.Spd[k];
-                    hit.HalfWidth = n.Half; hit.Depth01 = n.Depth; hit.Valley = n.Valley;
+                    hit.HalfWidth = Mathf.Lerp(n.Wd[k], n.Wd[k + 1], u); hit.Valley = n.Valley;
                 }
             }
             if (!found) return false;
             hit.Distance = Mathf.Sqrt(best);
+            hit.Depth01 = _depth01 * Mathf.Clamp(Mathf.Sqrt(hit.HalfWidth / Mathf.Max(0.1f, _baseHalf)), 0.6f, 1.6f);
             return true;
         }
 

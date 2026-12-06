@@ -34,10 +34,14 @@ public sealed class PrototypePlayer : MonoBehaviour
     [Header("Spawn")]
     [SerializeField] private float spawnHeightAboveGround = 3f;
     [SerializeField] private int readyRadiusChunks = 1;
+    [Tooltip("Mode procédural : le joueur apparaît sur terre ferme, au moins cette hauteur (m) au-dessus de la mer et hors de toute rivière ou lac.")]
+    [SerializeField] private float minSpawnAboveSea = 4f;
+    [Tooltip("Distance maximale (m) de recherche d'une terre ferme autour du point de départ.")]
+    [SerializeField] private float spawnSearchRadius = 8000f;
 
     private CharacterController _cc;
     private float _pitch, _verticalVelocity;
-    private bool _flying, _released;
+    private bool _flying, _released, _spawnResolved;
 
     private void Awake()
     {
@@ -139,7 +143,18 @@ public sealed class PrototypePlayer : MonoBehaviour
             transform.position = sp; // le streamer suit le joueur : il charge et cuit les colliders à la bonne hauteur
             if (!voxelStreamer.IsAreaReady(sp, readyRadiusChunks)) return;
         }
-        else if (streamer != null && !streamer.IsAreaReady(transform.position, readyRadiusChunks)) return;
+        else if (streamer != null)
+        {
+            // Une seule fois : on déplace le point de départ vers la terre ferme la plus proche (jamais dans l'eau).
+            if (!_spawnResolved)
+            {
+                if (streamer.Model == null) return;
+                if (streamer.TryFindDryLand(transform.position, minSpawnAboveSea, spawnSearchRadius, out Vector3 dry)) transform.position = dry;
+                else Debug.LogWarning("[PrototypePlayer] Aucune terre ferme trouvée autour du départ.", this);
+                _spawnResolved = true;
+            }
+            if (!streamer.IsAreaReady(transform.position, readyRadiusChunks)) return;
+        }
 
         Vector3 p = transform.position;
         if (voxelStreamer != null && voxelStreamer.isActiveAndEnabled) p.y = voxelStreamer.SampleHeight(p.x, p.z) + spawnHeightAboveGround + 2f;

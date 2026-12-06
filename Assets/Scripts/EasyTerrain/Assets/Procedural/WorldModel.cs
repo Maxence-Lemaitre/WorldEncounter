@@ -359,19 +359,19 @@ namespace EasyTerrain.Procedural
             float mountainMask = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.38f, 0.85f, mountainN)) * inland;
             // Massif : monte progressivement vers son centre, sans palier.
             float massif = Mathf.Pow(mountainMask, 1.3f);
-            float hills = NoiseMath.Spread(NoiseMath.Fbm01(px / _hillScale, pz / _hillScale, 5, _sHill));
+            float hills = NoiseMath.Spread(NoiseMath.Fbm01(px / _hillScale, pz / _hillScale, 4, _sHill));
             // Arêtes multifractales : chaque octave n'existe que sur les crêtes de la précédente. Aucune base constante,
             // la hauteur vient uniquement des crêtes : ni plateau ni parcelle plate.
-            float ridgeRaw = NoiseMath.RidgedMF(px / _peakScale, pz / _peakScale, 6, _sRidge);
+            float ridgeRaw = NoiseMath.RidgedMF(px / _peakScale, pz / _peakScale, 5, _sRidge);
             float ridge = SoftCap(Mathf.Pow(ridgeRaw, 1.5f) * 1.9f);
             float relief = Mathf.Lerp(hills, ridge, Mathf.Clamp01(ridgedMix + mountainMask * 0.6f));
             // Rugosité des vallées et des flancs : évite les fonds parfaitement plats.
-            float valleyDetail = NoiseMath.Fbm(px / 80f, pz / 80f, 4, _sHill + 17) * 0.035f;
+            float valleyDetail = NoiseMath.Fbm(px / 80f, pz / 80f, 3, _sHill + 17) * 0.025f;
 
             float h = baseElev + offset
                 + relief * _hillAmp * amp * (0.3f + 0.7f * rugged) * (0.2f + 0.8f * land)
                 + massif * (ridge * 2.6f * _mountainHeight * amp * (0.4f + 0.6f * rugged) + valleyDetail * amp)
-                + NoiseMath.Fbm(px / _microScale, pz / _microScale, 3, _sMicro) * _microAmp;
+                + NoiseMath.Fbm(px / _microScale, pz / _microScale, 2, _sMicro) * _microAmp;
 
             if (islandMask > 0f)
             {
@@ -385,11 +385,12 @@ namespace EasyTerrain.Procedural
             float water = -1f, flowX = 0f, flowZ = 0f, flowSpeed = 0f;
             if (withWater)
             {
-                // Priorité : lac, puis étang (point bas d'un bassin), puis rivière.
-                if (!ApplyLake(wx, wz, ref h, ref water) && islandMask < 0.02f && h > SeaLevel + 0.002f)
+                // Priorité : lac ; sinon l'étang (point bas d'un bassin) puis la rivière par-dessus : le chenal traverse la berge
+                // de l'étang (même niveau d'eau), donc la rivière se jette bien dans l'étang.
+                if (!ApplyLake(wx, wz, ref h, ref water) && islandMask < 0.02f && h > SeaLevel)
                 {
-                    if (!ApplyPond(wx, wz, ref h, ref water))
-                        ApplyRiver(wx, wz, ref h, ref water, ref flowX, ref flowZ, ref flowSpeed);
+                    ApplyPond(wx, wz, ref h, ref water);
+                    ApplyRiver(wx, wz, ref h, ref water, ref flowX, ref flowZ, ref flowSpeed);
                 }
             }
 
@@ -420,6 +421,7 @@ namespace EasyTerrain.Procedural
         private void ApplyRiver(double wx, double wz, ref float h, ref float water, ref float flowX, ref float flowZ, ref float flowSpeed)
         {
             if (!_rivers.Enabled || !_rivers.QueryRiver((float)wx, (float)wz, out RiverHit r)) return;
+            float hBare = h;
 
             float w = r.HalfWidth, d = r.Distance, level = r.Level;
             if (d > w * 2.4f + r.Valley + 40f) return;
@@ -428,22 +430,27 @@ namespace EasyTerrain.Procedural
             float steep = Mathf.Clamp01(r.Speed);
             float valleyWidth = r.Valley * Mathf.Lerp(1f, 0.3f, steep);
             float valley = 1f - Smooth(w * 1.2f, w * 1.2f + valleyWidth, d);
-            h = Mathf.Lerp(h, level + 0.0006f, valley * 0.65f);
+            float ground = Mathf.Lerp(h, level + 0.0006f, valley * 0.65f);
+            // Près des berges, le sol est ramené quasi au niveau de l'eau : l'eau épouse le terrain, sans mur de terre autour.
+            float near = 1f - Smooth(w * 1.2f, w * 1.2f + 16f, d);
+            ground = Mathf.Lerp(ground, level + 0.0006f, near * 0.92f);
 
-            // Chenal : profil parabolique, toujours sous la surface.
-            float t = d / w;
-            float bed = level - r.Depth01 * (1f - Mathf.Min(1f, t * t));
-            float channel = 1f - Smooth(0.75f * w, 1.35f * w, d);
-            h = Mathf.Lerp(h, bed, channel);
+            // Berges : le sol voisin ne descend pas sous la surface (relevé progressif, sans marche).
+            float raise = 1f - Smooth(w * 1.3f, w * 2.4f, d);
+            float bankTop = Mathf.Lerp(ground, Mathf.Max(ground, level + 0.0008f), raise);
 
-            // Berges : le sol voisin ne descend pas sous la surface.
-            if (d > 0.7f * w)
-            {
-                float bank = 1f - Smooth(w * 1.3f, w * 2.4f, d);
-                h = Mathf.Lerp(h, Mathf.Max(h, level + 0.0004f), bank);
-            }
+            // Chenal : profil analytique continu (parabole au centre, talus lisse vers la berge). La rive suit donc une courbe
+            // régulière de la distance à l'axe, sans dépendre du bruit du terrain : bords lisses, pas de dents d'escalier.
+            // Près de la mer, le lit est moins profond pour que la rivière débouche en douceur dans l'océan.
+            float depth = r.Depth01 * Mathf.Lerp(0.3f, 1f, Smooth(SeaLevel, SeaLevel + 0.006f, hBare));
+            float t = Mathf.Min(1f, d / (0.9f * w));
+            float bed = level - depth * (1f - t * t);
+            // Le talus s'étale sur au moins ~2 cases du relief (2 m) : sur une petite rivière, il tiendrait sinon dans une seule case
+            // et la rive deviendrait un escalier.
+            float bankIn = Mathf.Min(0.6f * w, w - 2.2f), bankOut = Mathf.Max(1.15f * w, w + 1.8f);
+            h = Mathf.Lerp(bed, bankTop, Smooth(bankIn, bankOut, d));
 
-            if (d < w * 1.05f)
+            if (d < bankOut)
             {
                 water = level; flowX = r.FlowX; flowZ = r.FlowZ; flowSpeed = r.Speed;
             }
@@ -453,7 +460,7 @@ namespace EasyTerrain.Procedural
         private bool ApplyPond(double wx, double wz, ref float h, ref float water)
         {
             if (!_rivers.Enabled || !_rivers.QueryPond((float)wx, (float)wz, out PondHit p)) return false;
-            return CarveBasin(wx, wz, p.X, p.Z, p.Radius, p.Level, Mathf.Max(_lakeDepth01 * 0.5f, 0.004f), 77, ref h, ref water);
+            return CarveBasin(wx, wz, p.X, p.Z, p.Radius, p.Level, Mathf.Max(_lakeDepth01 * 0.5f, 0.004f), 77, false, ref h, ref water);
         }
 
         /// <returns>true si ce point est sous l'influence d'un lac (cuvette, eau ou berge).</returns>
@@ -471,24 +478,50 @@ namespace EasyTerrain.Procedural
                 float lz = (cz + 0.15f + 0.7f * NoiseMath.Hash01(cx, cz, _sLake + 2)) * _lakeCell;
                 float radius = Mathf.Lerp(_lakeRadius.x, _lakeRadius.y, NoiseMath.Hash01(cx, cz, _sLake + 3));
                 float ddx = (float)(wx - lx), ddz = (float)(wz - lz);
-                if (ddx * ddx + ddz * ddz > radius * radius * 4.4f) continue;
+                if (ddx * ddx + ddz * ddz > radius * radius * 18f) continue;
 
                 // Niveau = point le plus bas du pourtour ; lac refusé si le terrain est trop pentu autour (sinon il faudrait une digue).
                 float lakeLevel = LakeLevel(cx, cz, lx, lz, radius);
                 if (lakeLevel < 0f) continue;
-                if (CarveBasin(wx, wz, lx, lz, radius, lakeLevel, _lakeDepth01, _sLake + 4 + cx * 7 + cz * 3, ref h, ref water)) return true;
+                if (CarveBasin(wx, wz, lx, lz, radius, lakeLevel, _lakeDepth01, _sLake + 4 + cx * 7 + cz * 3, true, ref h, ref water)) return true;
             }
             return false;
         }
 
-        /// <summary>Cuvette à bord irrégulier : creuse sous "level", relève un peu la berge, pose l'eau.</summary>
-        private static bool CarveBasin(double wx, double wz, float lx, float lz, float radius, float level, float depth01, int shapeSeed, ref float h, ref float water)
+        /// <summary>Cuvette à bord irrégulier : creuse sous "level", relève un peu la berge, pose l'eau. irregular = lac (forme libre), sinon étang.</summary>
+        private static bool CarveBasin(double wx, double wz, float lx, float lz, float radius, float level, float depth01, int shapeSeed, bool irregular, ref float h, ref float water)
         {
             float ddx = (float)(wx - lx), ddz = (float)(wz - lz);
-            float d = Mathf.Sqrt(ddx * ddx + ddz * ddz);
-            float ang = Mathf.Atan2(ddz, ddx);
-            float wobble = 1f + 0.3f * NoiseMath.Perlin(Mathf.Cos(ang) * 1.4f + shapeSeed * 0.37f, Mathf.Sin(ang) * 1.4f - shapeSeed * 0.11f, shapeSeed);
-            float dr = d / (radius * wobble);
+            float dr;
+            if (!irregular)
+            {
+                // Étang : contour circulaire légèrement ondulé.
+                float d0 = Mathf.Sqrt(ddx * ddx + ddz * ddz);
+                float ang0 = Mathf.Atan2(ddz, ddx);
+                float wob0 = 1f + 0.3f * NoiseMath.Perlin(Mathf.Cos(ang0) * 1.4f + shapeSeed * 0.37f, Mathf.Sin(ang0) * 1.4f - shapeSeed * 0.11f, shapeSeed);
+                dr = d0 / (radius * wob0);
+            }
+            else
+            {
+                // Lac : ellipse d'orientation et d'allongement aléatoires (de 1 à 1,6), puis deux niveaux d'ondulation du contour
+                // (grandes baies et petites criques). La surface reste à peu près constante : un lac allongé est plus étroit.
+                // Déformation du plan : baies et presqu'îles irrégulières, pas seulement une ellipse bosselée.
+                float wsx = (float)wx / (radius * 0.8f), wsz = (float)wz / (radius * 0.8f);
+                ddx += radius * 0.45f * NoiseMath.Perlin(wsx + shapeSeed * 0.13f, wsz, shapeSeed + 21);
+                ddz += radius * 0.45f * NoiseMath.Perlin(wsx, wsz - shapeSeed * 0.17f, shapeSeed + 22);
+                float phi = NoiseMath.Hash01(shapeSeed, 3, 5) * Mathf.PI;
+                float stretch = Mathf.Lerp(1f, 1.6f, NoiseMath.Hash01(shapeSeed, 7, 9));
+                float cp = Mathf.Cos(phi), sp = Mathf.Sin(phi);
+                float u = (ddx * cp + ddz * sp) / stretch;
+                float v = (-ddx * sp + ddz * cp) * stretch;
+                float d = Mathf.Sqrt(u * u + v * v);
+                float ang = Mathf.Atan2(v, u);
+                float ca = Mathf.Cos(ang), sa = Mathf.Sin(ang);
+                float wobble = 1f + 0.6f * NoiseMath.Perlin(ca * 1.2f + shapeSeed * 0.37f, sa * 1.2f - shapeSeed * 0.11f, shapeSeed)
+                                  + 0.25f * NoiseMath.Perlin(ca * 3.3f - shapeSeed * 0.21f, sa * 3.3f + shapeSeed * 0.53f, shapeSeed + 11);
+                wobble = Mathf.Clamp(wobble, 0.5f, 1.6f);
+                dr = d / (radius * wobble);
+            }
             if (dr >= 1.9f) return false;
 
             float bed = level - depth01 * (1f - Mathf.Min(1f, dr * dr));
@@ -625,6 +658,25 @@ namespace EasyTerrain.Procedural
         {
             SampleColumn(wx, wz, Scratch(), out ColumnSample col);
             return col.Height01 * WorldHeight;
+        }
+
+        /// <summary>
+        /// Vrai si le point (et un anneau de 8 m autour) est sur terre ferme : au-dessus de la mer d'au moins "minAboveSea" mètres
+        /// et hors de toute eau douce (rivière, étang, lac). Sert à placer le joueur au démarrage.
+        /// </summary>
+        public bool IsDryLand(double wx, double wz, float minAboveSea)
+        {
+            float minHeight = SeaLevel + minAboveSea / WorldHeight;
+            float[] w = Scratch();
+            for (int i = -1; i < 8; i++)
+            {
+                double ax = i < 0 ? 0.0 : System.Math.Cos(i * System.Math.PI * 0.25) * 8.0;
+                double az = i < 0 ? 0.0 : System.Math.Sin(i * System.Math.PI * 0.25) * 8.0;
+                SampleColumn(wx + ax, wz + az, w, out ColumnSample col);
+                if (col.Height01 < minHeight) return false;
+                if (col.Water01 >= 0f && col.Water01 - col.Height01 > -0.0006f) return false;
+            }
+            return true;
         }
 
         /// <summary>Biome dominant en un point (UI, difficulté, quêtes).</summary>
