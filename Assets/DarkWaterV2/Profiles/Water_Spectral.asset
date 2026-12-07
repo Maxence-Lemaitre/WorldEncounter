@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c5ccce7846a4f944ca26685408334f1a, type: 3}
+  m_Name: Water_Spectral
+  m_EditorClassIdentifier: Assembly-CSharp::DarkWater.WaterProfile
+  state:
+    shallowColor: {r: 0.03, g: 0.12, b: 0.16, a: 1}
+    deepColor: {r: 0.002, g: 0.006, b: 0.02, a: 1}
+    scatterColor: {r: 0.1, g: 0.35, b: 0.45, a: 1}
+    crestColor: {r: 0.12, g: 0.38, b: 0.45, a: 1}
+    foamColor: {r: 0.55, g: 0.85, b: 0.95, a: 1}
+    glowColor: {r: 0.25, g: 0.85, b: 1, a: 1}
+    waveA: {x: 0.34, y: 0.94, z: 0.09, w: 55}
+    waveB: {x: 0.91, y: 0.42, z: 0.07, w: 29}
+    waveC: {x: -0.5, y: 0.87, z: 0.05, w: 16}
+    waveD: {x: 0.94, y: -0.34, z: 0.035, w: 8}
+    amplitude: 0.9
+    waveSpeed: 0.8
+    absorptionDepth: 12
+    clarity: 7
+    detailStrength: 0.5
+    causticsIntensity: 1.8
+    foamIntensity: 0.8
+    crestFoamThreshold: 0.12
+    glowIntensity: 2.2

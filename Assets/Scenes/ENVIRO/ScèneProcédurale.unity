@@ -132,6 +132,7 @@ GameObject:
   - component: {fileID: 47044756}
   - component: {fileID: 47044759}
   - component: {fileID: 47044760}
+  - component: {fileID: 47044761}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -271,6 +272,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DarkWater.UnderwaterFog
   density: 0.09
   colorMix: 0.7
+  _underwater: 0
+  _savedFog: 0
+  _savedColor:
+    r: 0
+    g: 0
+    b: 0
+    a: 0
+  _savedMode: 0
+  _savedDensity: 0
+--- !u!114 &47044761
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 47044755}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b467fa9001974641bf63a52ebda8535, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DarkWater.UnderwaterFog
+  density: 0.09
+  colorMix: 0.7
 --- !u!1 &76278858
 GameObject:
   m_ObjectHideFlags: 0
@@ -398,6 +422,174 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!1 &693608318
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 693608325}
+  - component: {fileID: 693608324}
+  - component: {fileID: 693608323}
+  - component: {fileID: 693608322}
+  - component: {fileID: 693608321}
+  - component: {fileID: 693608320}
+  - component: {fileID: 693608319}
+  - component: {fileID: 693608326}
+  m_Layer: 0
+  m_Name: Ocean
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &693608319
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 693608318}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fdd72cfa9983dba47af06a4e50551746, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DarkWater.WaterProceduralBinder
+  worldSettings: {fileID: 11400000, guid: eb3256c8df6ff8544b31300a700d4049, type: 2}
+  yOffset: 0
+--- !u!114 &693608320
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 693608318}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e2a2d4878679fc46adbae12b35c894c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DarkWater.WaterRipples
+  simShader: {fileID: 4800000, guid: ec22c295b8c201b4ab2491b5cdcce772, type: 3}
+  target: {fileID: 1346716644}
+  resolution: 256
+  areaSize: 64
+  damping: 0.985
+  waveC2: 0.35
+  stepsPerSecond: 60
+--- !u!114 &693608321
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 693608318}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce416fc2fd3140d498c88b3c97174afd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DarkWater.WaterZoneManager
+  maxDistance: 1500
+  referenceCamera: {fileID: 0}
+--- !u!114 &693608322
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 693608318}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f03f300f486db81488aaf53159f19aa6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DarkWater.WaterMoodBlender
+  easing:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!114 &693608323
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 693608318}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c56cc8b26aa962f4891c944e2de04d6b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DarkWater.WaterClipmap
+  levelCount: 8
+  baseCellSize: 0.5
+  followCamera: {fileID: 0}
+--- !u!114 &693608324
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 693608318}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b606f3a3116489d47b273e88e4729a5e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DarkWater.WaterSurface
+  sourceMaterial: {fileID: 2100000, guid: e99a8a3644ed012409809d777f5b2283, type: 2}
+  profile: {fileID: 11400000, guid: ad05178ba67f4bb4a8ab5fcef8869428, type: 2}
+--- !u!4 &693608325
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 693608318}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 61.44, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &693608326
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 693608318}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 75cfa23ef7dd25a449dd68b9eba69ede, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EasyTerrain.Water.FreshWaterSync
+  freshWaterMaterial: {fileID: 2100000, guid: 79c3cafaede055e4397f8ffa2b903a8c, type: 2}
+  clarity: 0.9
+  absorptionDepth: 8
+  flowSpeed: 3.5
+  edgeSoftness: 0.7
+  syncInterval: 0.15
 --- !u!1 &847106846
 GameObject:
   m_ObjectHideFlags: 0
@@ -427,7 +619,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 75f7db7a9582d7a4c8f89f5c74295654, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EasyTerrain.Procedural.ProceduralTerrainStreamer
-  freshWaterMaterial: {fileID: 2100000, guid: d0a64c626e2555a4f863777ff1d3e01d, type: 2}
+  freshWaterMaterial: {fileID: 2100000, guid: 79c3cafaede055e4397f8ffa2b903a8c, type: 2}
   settings: {fileID: 11400000, guid: eb3256c8df6ff8544b31300a700d4049, type: 2}
   target: {fileID: 1346716644}
   generateOnStart: 1
@@ -447,135 +639,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1230737764
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1230737769}
-  - component: {fileID: 1230737768}
-  - component: {fileID: 1230737767}
-  - component: {fileID: 1230737766}
-  - component: {fileID: 1230737765}
-  - component: {fileID: 1230737770}
-  m_Layer: 0
-  m_Name: Ocean
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1230737765
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1230737764}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c701395c218cfd642b4325e5a06f6217, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DarkWater.WaterProceduralBinder
-  worldSettings: {fileID: 11400000, guid: eb3256c8df6ff8544b31300a700d4049, type: 2}
-  yOffset: 0
---- !u!114 &1230737766
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1230737764}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bc40df100d117914687c220cd55c343f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DarkWater.WaterMoodBlender
-  easing:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    - serializedVersion: 3
-      time: 1
-      value: 1
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
---- !u!114 &1230737767
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1230737764}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a50d510e022239f46b0a6d6f8c6489f2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DarkWater.WaterClipmap
-  levelCount: 8
-  baseCellSize: 0.5
-  followCamera: {fileID: 0}
---- !u!114 &1230737768
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1230737764}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 52c430a14918dc24481662708b1e68c0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DarkWater.WaterSurface
-  sourceMaterial: {fileID: 2100000, guid: 6b42caa0bc56b814da27e8e208ee5099, type: 2}
-  profile: {fileID: 11400000, guid: 2808661f44b41e24fac6b2b07257b18e, type: 2}
---- !u!4 &1230737769
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1230737764}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 61.44, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1230737770
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1230737764}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 75cfa23ef7dd25a449dd68b9eba69ede, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EasyTerrain.Water.FreshWaterSync
-  freshWaterMaterial: {fileID: 2100000, guid: d0a64c626e2555a4f863777ff1d3e01d, type: 2}
-  waveAmplitudeScale: 0.12
 --- !u!1 &1346716641
 GameObject:
   m_ObjectHideFlags: 0
@@ -587,6 +650,7 @@ GameObject:
   - component: {fileID: 1346716644}
   - component: {fileID: 1346716643}
   - component: {fileID: 1346716642}
+  - component: {fileID: 1346716645}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -620,6 +684,8 @@ MonoBehaviour:
   lookSensitivity: 0.1
   spawnHeightAboveGround: 3
   readyRadiusChunks: 1
+  minSpawnAboveSea: 4
+  spawnSearchRadius: 8000
 --- !u!143 &1346716643
 CharacterController:
   m_ObjectHideFlags: 0
@@ -661,6 +727,23 @@ Transform:
   - {fileID: 47044758}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1346716645
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1346716641}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb59747bbf0b64d42be5e8d0f9c0b41f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DarkWater.WaterRippleEmitter
+  radius: 0.8
+  strengthPerSpeed: 0.06
+  idleStrength: 0
+  contactHeight: 0.6
+  maxStrength: 0.6
 --- !u!1 &1449310186
 GameObject:
   m_ObjectHideFlags: 0
@@ -844,4 +927,4 @@ SceneRoots:
   - {fileID: 1346716644}
   - {fileID: 1492288456}
   - {fileID: 1449310189}
-  - {fileID: 1230737769}
+  - {fileID: 693608325}
