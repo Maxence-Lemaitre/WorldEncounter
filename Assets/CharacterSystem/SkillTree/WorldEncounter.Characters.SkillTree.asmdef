@@ -1,0 +1,8 @@
+{
+  "name": "WorldEncounter.Characters.SkillTree",
+  "rootNamespace": "WorldEncounter.Characters",
+  "references": [
+    "WorldEncounter.Characters.Core"
+  ],
+  "noEngineReferences": true
+}

@@ -1,0 +1,87 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1871039767683841e01434bcabd4f1e, type: 3}
+  m_Name: "CombatSandbox"
+  m_EditorClassIdentifier: 
+  id: "sandbox.combatsandbox"
+  displayName: "Personnage de test"
+  description: "Profil de la scène CombatsAndPlayer."
+  stats:
+  - {fileID: 11400000, guid: f2c10ea402705c25692e869eb5fbad27, type: 2}
+  - {fileID: 11400000, guid: 586f97f9c3ffb3c4be6efa2fe81edcb2, type: 2}
+  - {fileID: 11400000, guid: 352904839acdba085df8d5f970f2ee26, type: 2}
+  - {fileID: 11400000, guid: bfaac4df4ad09bce5e30d979b9fac9b0, type: 2}
+  - {fileID: 11400000, guid: 638f9dadf52e32fe23e8d9c7a4126508, type: 2}
+  - {fileID: 11400000, guid: c5fe43434f45ba7e171a1a09def46e64, type: 2}
+  baseValues: []
+  resources:
+  - {fileID: 11400000, guid: f2c10ea402705c25692e869eb5fbad27, type: 2}
+  - {fileID: 11400000, guid: 586f97f9c3ffb3c4be6efa2fe81edcb2, type: 2}
+  - {fileID: 11400000, guid: 352904839acdba085df8d5f970f2ee26, type: 2}
+  items:
+  - {fileID: 11400000, guid: 66becd12184f1973b40c42f8556109e9, type: 2}
+  - {fileID: 11400000, guid: 32c26d4e14033a7180bcda3c56608c6f, type: 2}
+  - {fileID: 11400000, guid: e821d6611e02166cfdabe5e749f6369a, type: 2}
+  - {fileID: 11400000, guid: bc8654f8f39ed13f501bfd3a2cb36f91, type: 2}
+  - {fileID: 11400000, guid: 456e9b54e13bfd67e13c02ee2f2c7d71, type: 2}
+  - {fileID: 11400000, guid: 5479adb92cbf9b1c9f55c187c739311a, type: 2}
+  - {fileID: 11400000, guid: 5c87019fafd4720c1ee21b4555eb7252, type: 2}
+  - {fileID: 11400000, guid: 6412a3628e47fe2fd7465e1426ecd449, type: 2}
+  - {fileID: 11400000, guid: fbf01faf1699435040b5586de643ea66, type: 2}
+  abilities:
+  - {fileID: 11400000, guid: 2633a4dde3832554c3be11e34e25aac2, type: 2}
+  - {fileID: 11400000, guid: d10284a4d74389e52d205d32721a870b, type: 2}
+  - {fileID: 11400000, guid: 10e8976b89f2a2228f09034da2f8e8b4, type: 2}
+  - {fileID: 11400000, guid: 86980fa5d96a7ce60ec1bbffd3b77d50, type: 2}
+  trees:
+  - {fileID: 11400000, guid: 6c1a6dcb660ed18cae170405a0a42e6e, type: 2}
+  equipmentConfiguration: {fileID: 11400000, guid: 777d94dc188dcadb8c6a8e922b715701, type: 2}
+  inventoryCapacity: 12
+  startingSkillPoints: 5
+  pointsPerLevel:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  startingInventory:
+  - item: {fileID: 11400000, guid: 66becd12184f1973b40c42f8556109e9, type: 2}
+    quantity: 1
+  - item: {fileID: 11400000, guid: 32c26d4e14033a7180bcda3c56608c6f, type: 2}
+    quantity: 1
+  - item: {fileID: 11400000, guid: e821d6611e02166cfdabe5e749f6369a, type: 2}
+    quantity: 1
+  - item: {fileID: 11400000, guid: 456e9b54e13bfd67e13c02ee2f2c7d71, type: 2}
+    quantity: 1
+  - item: {fileID: 11400000, guid: 5479adb92cbf9b1c9f55c187c739311a, type: 2}
+    quantity: 1
+  - item: {fileID: 11400000, guid: 5c87019fafd4720c1ee21b4555eb7252, type: 2}
+    quantity: 1
+  - item: {fileID: 11400000, guid: 6412a3628e47fe2fd7465e1426ecd449, type: 2}
+    quantity: 1
+  - item: {fileID: 11400000, guid: fbf01faf1699435040b5586de643ea66, type: 2}
+    quantity: 14
+  startingEquipment:
+  - item: {fileID: 11400000, guid: bc8654f8f39ed13f501bfd3a2cb36f91, type: 2}
+    slot: 3
+  startingBenefits:
+    modifiers: []
+    abilities: []

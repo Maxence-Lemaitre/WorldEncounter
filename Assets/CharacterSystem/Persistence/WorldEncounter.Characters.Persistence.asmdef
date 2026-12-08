@@ -1,0 +1,8 @@
+{
+  "name": "WorldEncounter.Characters.Persistence",
+  "rootNamespace": "WorldEncounter.Characters",
+  "references": [
+    "WorldEncounter.Characters.Items"
+  ],
+  "noEngineReferences": true
+}

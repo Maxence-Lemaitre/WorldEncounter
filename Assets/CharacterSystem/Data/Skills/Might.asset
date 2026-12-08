@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e68962b34bc237a3493e87dd1c6cc84, type: 3}
+  m_Name: "Might"
+  m_EditorClassIdentifier: 
+  id: "sandbox.might"
+  displayName: "Puissance"
+  description: "+5 force par rang. Demande Vigueur rang 1."
+  position: {x: 0.5, y: 0}
+  cost: 1
+  anyPrerequisite: 0
+  prerequisites:
+  - node: {fileID: 11400000, guid: cf3151642a8c6e913c1fe172903bc267, type: 2}
+    rank: 1
+  ranks:
+  - modifiers:
+    - stat: {fileID: 11400000, guid: bfaac4df4ad09bce5e30d979b9fac9b0, type: 2}
+      kind: 0
+      value: 5
+    abilities: []
+  - modifiers:
+    - stat: {fileID: 11400000, guid: bfaac4df4ad09bce5e30d979b9fac9b0, type: 2}
+      kind: 0
+      value: 5
+    abilities: []

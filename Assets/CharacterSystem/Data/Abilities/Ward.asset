@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 118f6d1ee95f1bcfcc05327ce5a0c625, type: 3}
+  m_Name: "Ward"
+  m_EditorClassIdentifier: 
+  id: "sandbox.ward"
+  displayName: "Bouclier"
+  description: "Absorbe jusqu’à 30 dégâts pendant 7 secondes."
+  cooldown: 9
+  costResource: {fileID: 11400000, guid: 586f97f9c3ffb3c4be6efa2fe81edcb2, type: 2}
+  cost: 12
+  targetKind: 0
+  range: 0
+  effects:
+  - {fileID: 11400000, guid: 91949d8c3744d45bfdbece7215e22149, type: 2}

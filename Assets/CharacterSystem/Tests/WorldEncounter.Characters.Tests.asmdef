@@ -1,0 +1,23 @@
+{
+  "name": "WorldEncounter.Characters.Tests",
+  "rootNamespace": "WorldEncounter.Characters",
+  "references": [
+    "WorldEncounter.Characters.Core",
+    "WorldEncounter.Characters.Stats",
+    "WorldEncounter.Characters.Items",
+    "WorldEncounter.Characters.Inventory",
+    "WorldEncounter.Characters.Equipment",
+    "WorldEncounter.Characters.Abilities",
+    "WorldEncounter.Characters.SkillTree",
+    "WorldEncounter.Characters.Persistence",
+    "WorldEncounter.Characters.Runtime",
+    "WorldEncounter.Characters.UI"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "autoReferenced": false
+}

@@ -1,0 +1,10 @@
+{
+  "name": "WorldEncounter.Characters.Equipment",
+  "rootNamespace": "WorldEncounter.Characters",
+  "references": [
+    "WorldEncounter.Characters.Core",
+    "WorldEncounter.Characters.Items",
+    "WorldEncounter.Characters.Inventory"
+  ],
+  "noEngineReferences": true
+}

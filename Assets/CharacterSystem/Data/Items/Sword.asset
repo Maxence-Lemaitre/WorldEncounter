@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52f2fb2ceb7fb4799b47f79aad42704f, type: 3}
+  m_Name: "Sword"
+  m_EditorClassIdentifier: 
+  id: "sandbox.sword"
+  displayName: "Épée braisée"
+  description: "+10 force et la compétence Boule de feu. Une main."
+  rarity: 2
+  stackLimit: 1
+  category: 4
+  twoHanded: 0
+  unique: 0
+  minimumLevel: 1
+  requirements: []
+  benefits:
+    modifiers:
+    - stat: {fileID: 11400000, guid: bfaac4df4ad09bce5e30d979b9fac9b0, type: 2}
+      kind: 0
+      value: 10
+    abilities:
+    - ability: {fileID: 11400000, guid: d10284a4d74389e52d205d32721a870b, type: 2}
+      suggestedSlot: 2

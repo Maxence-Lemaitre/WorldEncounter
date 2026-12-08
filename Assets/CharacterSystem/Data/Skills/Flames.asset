@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e68962b34bc237a3493e87dd1c6cc84, type: 3}
+  m_Name: "Flames"
+  m_EditorClassIdentifier: 
+  id: "sandbox.flames"
+  displayName: "Pyromancie"
+  description: "Accorde Boule de feu. Demande Puissance rang 1."
+  position: {x: 1, y: 0}
+  cost: 1
+  anyPrerequisite: 0
+  prerequisites:
+  - node: {fileID: 11400000, guid: 5104d704dbac7395112a1dbee69b488f, type: 2}
+    rank: 1
+  ranks:
+  - modifiers: []
+    abilities:
+    - ability: {fileID: 11400000, guid: d10284a4d74389e52d205d32721a870b, type: 2}
+      suggestedSlot: 2

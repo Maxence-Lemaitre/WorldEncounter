@@ -1,0 +1,16 @@
+{
+  "name": "WorldEncounter.Characters.UI",
+  "rootNamespace": "WorldEncounter.Characters",
+  "references": [
+    "WorldEncounter.Characters.Core",
+    "WorldEncounter.Characters.Stats",
+    "WorldEncounter.Characters.Items",
+    "WorldEncounter.Characters.Inventory",
+    "WorldEncounter.Characters.Equipment",
+    "WorldEncounter.Characters.Abilities",
+    "WorldEncounter.Characters.SkillTree",
+    "WorldEncounter.Characters.Runtime",
+    "Unity.InputSystem"
+  ],
+  "noEngineReferences": false
+}

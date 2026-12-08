@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54eae337c77a21168a8489b5d2a2d934, type: 3}
+  m_Name: "Training"
+  m_EditorClassIdentifier: 
+  id: "sandbox.training"
+  displayName: "Entraînement"
+  description: "Arbre de compétences de test."
+  nodes:
+  - {fileID: 11400000, guid: cf3151642a8c6e913c1fe172903bc267, type: 2}
+  - {fileID: 11400000, guid: 5104d704dbac7395112a1dbee69b488f, type: 2}
+  - {fileID: 11400000, guid: 7f7d5c497b0fd62a2e71dee3a58b2d3c, type: 2}
+  - {fileID: 11400000, guid: d196c3d49dab1f71c283635ee5a2161b, type: 2}
+  - {fileID: 11400000, guid: cdbceb6781080b4c1a4aa5c1bb50c62e, type: 2}

@@ -1,0 +1,8 @@
+{
+  "name": "WorldEncounter.Characters.Stats",
+  "rootNamespace": "WorldEncounter.Characters",
+  "references": [
+    "WorldEncounter.Characters.Core"
+  ],
+  "noEngineReferences": true
+}
